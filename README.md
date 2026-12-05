@@ -23,30 +23,38 @@ assets/calc-og.png    1200×630 社交分享缩略图
 
 ## 发布新版本：下载链接不用改
 
-页面上所有下载按钮都指向**不带版本号**的地址：
+页面加载时会按这个顺序解析下载地址，全程不需要改页面：
+
+1. **按时间找最新 tag** —— 读 `api.github.com` 的 releases 列表，**按 `published_at` 排序**（不用
+   GitHub 的 `/latest`，它按 `created_at`），取第一个有安装包的已发布版本；
+2. **版本号取 tag** —— tag 不是数字时才退回发行标题里的版本号（老版本有过 tag 4.50 / 标题 4.51 的情况）；
+3. **取这一版实际发布的文件** —— 该 release 里 `.exe` 且名字含 `setup` 的资产，它的真实
+   `browser_download_url` 直接写进按钮。
+
+所以**文件名随便叫**：`MeterGomoku-Setup-4.53.exe`、`Meter.Gomoku_Setup.4.516.exe` 都能被认出来，
+按钮上也会显示对应的 `v4.523` / `38.9 MB`。页面停留超过 10 分钟或切回标签页时会重查一次。
+
+HTML 里的初始 `href` 是**不带版本号**的静态地址，作为 API 打不开时的兜底：
 
 ```
 https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
 ```
 
-`releases/latest/download/<asset>` 由 GitHub 自己解析到最新一版，所以发布新版本**不需要改页面**，
-也不依赖任何脚本或 API —— 即使访问不了 `api.github.com`，按钮照样下载最新包。
+这条地址永远不会因为发新版而失效（GitHub 自己解析 latest）。它唯一的条件是资产叫
+`MeterGomoku-Setup.exe`；如果你只传了带版本的名字，走 API 的访客照样能下到，只有 API 也不通的
+访客会落到这条固定地址 —— 所以推荐**两个名字各传一份**，或者干脆用固定名。
 
-代价只有一条约定：**安装包资产必须叫 `MeterGomoku-Setup.exe`**（版本号放在 tag 和发行标题里）。
-文件名或地址里带版本号（`…-4.523.exe`、`releases/download/4.523/…`）都会在下一版发布时失效。
+解析结果会存进 `localStorage`（7 天过期），下次打开先按缓存绑好链接，再去请求 API：
+即使这次 API 被墙，回访者仍能直接点下载，而不是落到兜底页。
 
-用 `tools/publish-release.ps1` 发布即可自动遵守这条约定（它会把文件按固定名上传）：
+发布用 `tools/publish-release.ps1`（按固定名上传 + 发布后自检）：
 
 ```powershell
 # 发布
 .\tools\publish-release.ps1 -Installer "C:\...\MeterGomoku-Setup-4.53.exe" -Tag 4.53
-# 发布前/后核对线上会发什么
+# 核对线上现在会发什么（稳定链接的 HTTP 码 + 最新 tag / 体积）
 .\tools\publish-release.ps1 -Check
 ```
-
-页面里还留了一条自愈路径：`api.github.com` 能连通时，JS 会读最新 release 的版本号与体积来标注按钮
-（`v4.523`、`38.9 MB`）；万一把资产传成了别的名字，它也会临时把链接改指到那个真实文件。
-但这只是兜底，别依赖它。
 
 
 ## 两个在线计算器

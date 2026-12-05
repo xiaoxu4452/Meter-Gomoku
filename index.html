@@ -992,22 +992,26 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     else done();
   };
 
-  /* ---------- download link: pinned to "latest", never to a version ---------- */
-  /* The hrefs in the markup are
-       github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
-     which GitHub itself resolves to the newest release, so publishing a version
-     needs no page edit and no JavaScript. The only condition is a constant asset
-     name; tools/publish-release.ps1 uploads every build as MeterGomoku-Setup.exe.
-     The API below is used for the *label* (version / size) only — if
-     api.github.com is blocked or rate-limited, the button still downloads. */
+  /* ---------- download link: follows the newest release, whatever it is called ---------- */
+  /* Resolution order, and why it is in this order:
+       1. api.github.com -> newest published release (published_at, not created_at),
+          its tag, its Setup .exe and that file's own URL. Any file name works.
+       2. the markup's href - version-free, so it cannot go stale:
+          releases/latest/download/MeterGomoku-Setup.exe
+       3. nothing else: JS never throws the link away, so a blocked API degrades to
+          the static link instead of a 404.
+     The hrefs therefore start version-free and are REPLACED by the exact asset once
+     the API answers; a cached answer is applied before the request so a returning
+     visitor gets a direct file even if the API has meanwhile become unreachable. */
   var DL_ASSET = 'MeterGomoku-Setup.exe';
   var DL_ASSET_LC = DL_ASSET.toLowerCase();
   var DL_MIRROR = 'https://ghproxy.net/';
   var DL_REPO = 'https://api.github.com/repos/xiaoxu4452/Meter-Gomoku/releases';
   var DL_LIST = DL_REPO + '?per_page=10';
   var DL_LATEST = DL_REPO + '/latest';
-  var DL_KEY = 'mg.latest.release.v3';
-  var DL_TTL = 10 * 60 * 1000;
+  var DL_KEY = 'mg.latest.release.v4';
+  var DL_TTL = 10 * 60 * 1000;      /* re-ask after 10 min ... */
+  var DL_GC = 7 * 24 * 60 * 60 * 1000; /* ... and forget an answer older than 7 days */
   var dlTags = [].slice.call(document.querySelectorAll('[data-dl-tag]'));
   var dlNames = [].slice.call(document.querySelectorAll('[data-dl-name]'));
   var dlSizes = [].slice.call(document.querySelectorAll('[data-dl-size]'));
@@ -1022,23 +1026,28 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     if (info.tag) dlTags.forEach(function (el) { el.textContent = 'v' + info.tag; });
     if (info.name) dlNames.forEach(function (el) { el.textContent = info.name; });
     if (info.size > 0) dlSizes.forEach(function (el) { el.textContent = dlSize(info.size); });
-    /* Repair path only: if that release ships the setup under another name the
-       version-free URL cannot resolve, so point at the real file instead. */
-    if (info.url && info.name && String(info.name).toLowerCase() !== DL_ASSET_LC) {
+    /* Bind to the file that release actually published. Worth doing even when the
+       name happens to be the constant one: the exact URL proves the file exists. */
+    if (info.url) {
       dlMirrors.forEach(function (a) { a.setAttribute('href', DL_MIRROR + info.url); });
       dlDirects.forEach(function (a) { a.setAttribute('href', info.url); });
     }
   }
-  function dlCached() {
+  function dlRead() {
     try {
-      var o = JSON.parse(sessionStorage.getItem(DL_KEY) || 'null');
-      if (!o || !o.t || Date.now() - o.t > DL_TTL) return null;
+      var o = JSON.parse(localStorage.getItem(DL_KEY) || 'null');
+      if (!o || !o.t || !o.url) return null;
+      if (Date.now() - o.t > DL_GC) return null;
       return o;
     } catch (e) { return null; }
   }
+  function dlCached() {
+    var o = dlRead();
+    return (o && Date.now() - o.t <= DL_TTL) ? o : null;
+  }
   function dlStore(info) {
     try {
-      sessionStorage.setItem(DL_KEY, JSON.stringify({
+      localStorage.setItem(DL_KEY, JSON.stringify({
         t: Date.now(), tag: info.tag, name: info.name, size: info.size, url: info.url
       }));
     } catch (e) {}
@@ -1112,9 +1121,11 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     return null;
   }
 
-  /* The link is already correct in the markup; only the label needs the API. */
+  /* A remembered answer is applied straight away, so a returning visitor keeps a
+     direct file link even when this visit cannot reach the API at all. */
   var dlHit = dlCached();
-  if (dlHit) dlApply(dlHit);
+  var dlKnown = dlRead();
+  if (dlKnown) dlApply(dlKnown);
 
   function dlRefresh() {
     if (!window.fetch) return;
@@ -1146,10 +1157,15 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   }
 
   if (!dlHit) dlRefresh();
-  /* A rebuild can be published while the page stays open — re-check on return. */
+  /* A release can be published while the page stays open: re-check on return, and
+     once in a while for a tab left in the foreground. Two requests per 15 min keeps
+     well clear of the unauthenticated rate limit while still tracking a new tag. */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && !dlCached()) dlRefresh();
   });
+  setInterval(function () {
+    if (!document.hidden) dlRefresh();
+  }, 15 * 60 * 1000);
 
   /* ---------- theme switch ---------- */
   var themeBtn = document.getElementById('themeBtn');

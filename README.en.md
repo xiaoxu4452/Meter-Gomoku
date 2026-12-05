@@ -25,32 +25,42 @@ read-only and run nothing. There is one file per language and theme, and the sit
 
 ## Publishing a release: the download link never changes
 
-Every download button points at a **version-free** address:
+On load the page resolves the download target itself, so a new release needs no page edit:
+
+1. **newest tag by time** — it reads the `api.github.com` release list and sorts by `published_at`
+   (not GitHub's `/latest`, which follows `created_at`), taking the first published release that
+   actually carries an installer;
+2. **version from the tag** — the tag wins; only when it is not numeric does the version in the
+   release title take over (older releases were tagged `4.50` while titled 4.51);
+3. **the file that release published** — the `.exe` whose name contains `setup`, bound through its
+   own `browser_download_url`.
+
+So **the file name is free**: `MeterGomoku-Setup-4.53.exe` or `Meter.Gomoku_Setup.4.516.exe` are both
+recognised, and the button shows the matching `v4.523` / `38.9 MB`. The lookup repeats after ten
+minutes or when the tab is brought back to the front.
+
+The initial `href` in the markup is a **version-free** address, kept as the API-unreachable fallback:
 
 ```
 https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
 ```
 
-GitHub resolves `releases/latest/download/<asset>` to the newest release itself, so shipping a new
-version needs **no page edit**, no script and no API — even where `api.github.com` is unreachable the
-button still fetches the current build.
+It cannot go stale when a release is published (GitHub resolves `latest` itself). Its only condition is
+that the asset is named `MeterGomoku-Setup.exe`; with a versioned name only, visitors whose API works
+still get the file, while a visitor whose API is blocked falls back to this address — hence keeping
+both names, or just the constant one.
 
-There is one condition: **the installer asset must be named `MeterGomoku-Setup.exe`** (put the version
-in the tag and the release title). A version in the file name (`…-4.523.exe`) or in the path
-(`releases/download/4.523/…`) breaks the link as soon as the next release appears.
+The resolved answer is cached in `localStorage` for seven days and applied before the request is made,
+so a returning visitor still gets a direct file link when the API has since become unreachable.
 
-`tools/publish-release.ps1` follows the convention for you (it uploads the file under the fixed name):
+`tools/publish-release.ps1` publishes under the constant name and verifies the result:
 
 ```powershell
 # publish
 .\tools\publish-release.ps1 -Installer "C:\...\MeterGomoku-Setup-4.53.exe" -Tag 4.53
-# verify what the site will serve
+# check what the site serves right now (stable URL status + newest tag / size)
 .\tools\publish-release.ps1 -Check
 ```
-
-The page also keeps one self-healing path: when `api.github.com` is reachable, JavaScript reads the
-newest release to label the button (`v4.523`, `38.9 MB`) and, if the asset was uploaded under a
-different name, points the link at that real file. Treat it as a safety net, not the mechanism.
 
 ## Two online calculators
 
