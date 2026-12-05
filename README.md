@@ -5,12 +5,17 @@ Meter Gomoku（五子棋 AI 训练器）的静态官网与使用说明，包含�
 
 ```
 index.html            主站（单文件，中英切换、浅色/深色主题）
-preview/app-*.html    主界面 / 分析 / 设置的中英文界面页
-preview/app.css       软件本体样式
+ui-4.52.html          4.52 桌面界面展示（复盘分析 / 控制栏 / 图表滑块 / 设置）
+preview/app-*.html    界面冻结页：主界面 / 复盘分析 / 设置，中英 × 浅深共四份
+preview/calc-4.52.css 冻结页共用的 4.52 样式（旧页仍用 preview/calc.css）
+preview/app.css       软件本体样式（旧版）
 preview/assets/*.png  界面用的棋盘与静态位图
 assets/calc.png       站点图标 / favicon
 assets/calc-og.png    1200×630 社交分享缩略图
 ```
+
+冻结页是把界面代码在没有宿主的浏览器里渲染一遍后导出的静态 HTML：脚本已全部移除、棋盘等 canvas
+已烤成内联位图，所以只读、不会跑逻辑；语言与主题各一份文件，主站切换时直接互换 iframe 的 `src`。
 
 
 - 下载最新桌面版本：<https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version/releases>

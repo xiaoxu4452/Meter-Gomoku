@@ -6,12 +6,19 @@ three-state pause key. Chinese version: [README.md](README.md).
 
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)
-preview/app-*.html    main / analysis / settings interface pages in both languages
-preview/app.css       the app's own stylesheet
+ui-4.52.html          4.52 desktop interface (review analysis / controls / chart slider / settings)
+preview/app-*.html    frozen interface pages: main, review analysis and settings, ZH|EN x light|dark
+preview/calc-4.52.css the 4.52 stylesheet those pages were frozen against (older pages keep app.css)
+preview/app.css       the app's own stylesheet (older pages)
 preview/assets/*.png  board and static bitmaps used by the interface
 assets/calc.png       site icon / favicon
 assets/calc-og.png    1200×630 social preview image
 ```
+
+The frozen pages are the real interface code rendered once in a browser without a host, then exported
+as static HTML: every script is gone and the canvases are baked into inline bitmaps, so they are
+read-only and run nothing. There is one file per language and theme, and the site swaps the iframe
+`src` when either changes.
 
 
 - Download the desktop version: <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version/releases>

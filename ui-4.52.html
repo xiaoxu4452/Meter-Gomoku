@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面界面 4.52 · Meter Gomoku</title>
+<meta name="description" content="Meter Gomoku 4.52 桌面界面：复盘分析、图表与范围滑动条、问题手分级、设置窗。界面为真实 HTML 渲染，跟随站点语言与深浅主题切换。">
+<link rel="icon" type="image/png" sizes="any" href="assets/calc.png">
+<script>
+(function () {
+  var t = '';
+  try { t = localStorage.getItem('mg.site.theme') || localStorage.getItem('mgcalc.theme') || ''; } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.documentElement.style.colorScheme = t;
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#edf1f6; --paper:#fff; --ink:#171b21; --body:#2b333c; --sub:#5c6774; --mute:#8792a0;
+  --line:#e3e8ef; --line2:#eef2f7; --accent:#2f6fb0; --accent-l:#eaf3fc; --accent-d:#1e4e80;
+  --code:#f3f6fa; --shadow:0 1px 2px rgba(23,27,33,.05),0 10px 30px rgba(23,27,33,.07);
+  --shot-bg:#f7f9fc;
+}
+[data-theme="dark"]{
+  --bg:#0b1016; --paper:#11171f; --ink:#e8eef6; --body:#c8d3e0; --sub:#9aa8b8; --mute:#71808f;
+  --line:#222c38; --line2:#1a232d; --accent:#5b9ede; --accent-l:#12202e; --accent-d:#8cbdf0;
+  --code:#0f1620; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.4);
+  --shot-bg:#0e141c;
+}
+html,body{margin:0}
+body{background:var(--bg); color:var(--body); font:16px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif; -webkit-font-smoothing:antialiased}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1100px; margin:0 auto; padding:0 20px 80px}
+header.top{position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.4) blur(10px); background:var(--bg); border-bottom:1px solid var(--line)}
+header.top .bar{max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:10px}
+header.top .brand{font-weight:700; color:var(--ink)}
+header.top .brand i{font-style:normal; color:var(--accent)}
+header.top .sp{flex:1}
+.btn{appearance:none; border:1px solid var(--line); background:var(--paper); color:var(--sub); padding:6px 12px; border-radius:999px; font-size:13px; cursor:pointer; font-weight:600}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn.on{background:var(--accent); border-color:var(--accent); color:#fff}
+
+h1{font-size:clamp(28px,4vw,40px); line-height:1.15; color:var(--ink); margin:44px 0 8px; letter-spacing:-.01em}
+.eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-top:40px}
+.lead{color:var(--sub); max-width:780px}
+.lead b{color:var(--ink)}
+h2{font-size:21px; color:var(--ink); margin:48px 0 4px; display:flex; align-items:center; gap:10px; letter-spacing:-.01em}
+h2 .num{font-size:13px; color:var(--accent); font-weight:700; background:var(--accent-l); border-radius:6px; padding:3px 8px}
+p{margin:8px 0}
+
+figure{margin:16px 0 4px; background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow)}
+.shot-bar{display:flex; gap:6px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line2); background:var(--code)}
+.shot-bar i{width:9px; height:9px; border-radius:50%; background:var(--line); display:block}
+.shot-bar span{margin-left:8px; font-size:12px; color:var(--mute)}
+.shot-box{position:relative; width:100%; overflow:hidden; background:var(--shot-bg)}
+.shot-box iframe{position:absolute; top:0; left:0; border:0; background:var(--paper); transform-origin:0 0; pointer-events:none}
+figcaption{color:var(--mute); font-size:13px; margin:8px 2px 0}
+figcaption b{color:var(--sub)}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:15px; background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+th,td{text-align:left; padding:10px 14px; border-bottom:1px solid var(--line2); vertical-align:top}
+th{background:var(--code); font-size:13px; color:var(--sub); font-weight:600}
+tr:last-child td{border-bottom:0}
+td.k{white-space:nowrap; color:var(--ink); font-weight:600}
+code{background:var(--code); border:1px solid var(--line2); border-radius:5px; padding:1px 5px; font-size:13px; font-family:ui-monospace,Consolas,monospace}
+.grades{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0}
+.grade{display:flex; align-items:center; gap:8px; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:6px 12px 6px 8px; font-size:13px; color:var(--sub)}
+.dot{width:10px; height:10px; border-radius:50%}
+.note{background:var(--accent-l); border:1px solid var(--line); border-radius:12px; padding:14px 16px; font-size:14.5px; margin:18px 0}
+.note b{color:var(--ink)}
+.zh .en,body:not(.lang-en) .en{display:none}
+body.lang-en .zh{display:none}
+body.lang-en .en{display:revert}
+footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); color:var(--mute); font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <a class="brand" href="index.html"><i>Meter</i> Gomoku</a>
+  <span class="sp"></span>
+  <button class="btn on" id="lg-zh" type="button">中文</button>
+  <button class="btn" id="lg-en" type="button">EN</button>
+  <button class="btn" id="themeBtn" type="button" title="浅色 / 深色">◐</button>
+</div></header>
+
+<div class="wrap">
+  <div class="eyebrow">Desktop interface · 4.52</div>
+  <h1><span class="zh">桌面界面</span><span class="en">Desktop interface</span></h1>
+  <p class="lead zh">这些界面是软件的<b>真实 HTML 渲染</b>（不是截图）：跟随本页的语言（中文 / English）和深浅主题（◐ 按钮）实时切换。
+    本版新增独立程序 <b>复盘分析</b>，主程序的计算评估也重排成四个互斥的键。</p>
+  <p class="lead en">These panes are the software's <b>real HTML render</b>, not screenshots: they follow this page's language
+    and light / dark theme (the ◐ button). This release adds the standalone <b>Review and analyze</b> program and
+    reshapes the trainer's analysis card into four mutually exclusive keys.</p>
+
+  <!-- 01 -->
+  <h2><span class="num">01</span><span class="zh">复盘分析</span><span class="en">Review and analyze</span></h2>
+  <p class="zh">独立可执行文件，和主程序共用同一套界面与 Rapfi 引擎，但<b>自己单独存档</b> —— 分析别人的棋谱不会动到你的对局记录。
+    左栏从上到下是控制栏、图表、分析日志；右侧是棋盘；底部是复盘控制条。</p>
+  <p class="en">A standalone executable sharing the UI and the Rapfi engine, with <b>its own archive</b> — analysing someone
+    else's game never touches your records. Left column: controls, chart, log. Right: the board. Bottom: the review bar.</p>
+
+  <figure>
+    <div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">复盘分析 · 1440 × 900</span><span class="en">Review analysis · 1440 × 900</span></span></div>
+    <div class="shot-box" data-w="1440" data-h="900">
+      <iframe data-zh="preview/app-rva-zh" data-en="preview/app-rva-en" scrolling="no" tabindex="-1" aria-hidden="true" title="Review and analyze"></iframe>
+    </div>
+  </figure>
+  <figcaption>
+    <span class="zh"><b>图 1</b> 40 手对局的分析结果：每颗子带该手胜率，左侧柱状图与滑动条同步。</span>
+    <span class="en"><b>Fig. 1</b> A 40-move game analysed: every stone carries its win rate, the bars and slider follow.</span>
+  </figcaption>
+
+  <h2><span class="num">02</span><span class="zh">控制栏</span><span class="en">Controls</span></h2>
+  <table>
+    <thead><tr>
+      <th><span class="zh">分组</span><span class="en">Group</span></th>
+      <th><span class="zh">可选值</span><span class="en">Values</span></th>
+      <th><span class="zh">作用</span><span class="en">What it does</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="k"><span class="zh">分析对象</span><span class="en">Analyse</span></td>
+        <td><span class="zh">黑白 / 只黑 / 只白</span><span class="en">Both / Black / White</span></td>
+        <td class="zh">只算一方时另一方的手数直接跳过，整局分析时间减半。</td>
+        <td class="en" style="display:none">Analysing one side skips the other's moves, halving the run time.</td></tr>
+      <tr><td class="k"><span class="zh">规则</span><span class="en">Rule</span></td>
+        <td><span class="zh">无禁手 / 长连不禁 / 有禁手</span><span class="en">Free / No overline / Renju</span></td>
+        <td class="zh">与主程序一致；切换会清掉引擎缓存重新开始。</td>
+        <td class="en" style="display:none">Same rules as the trainer; switching clears the engine cache and restarts.</td></tr>
+      <tr><td class="k"><span class="zh">图表</span><span class="en">Chart</span></td>
+        <td><span class="zh">柱状图 / 曲线</span><span class="en">Bars / Curve</span></td>
+        <td class="zh">柱状图看每一手的构成，曲线看整局走势。</td>
+        <td class="en" style="display:none">Bars show each move's split; the curve shows the whole game.</td></tr>
+      <tr><td class="k"><span class="zh">分析时长 · 起始手数</span><span class="en">Time · From</span></td>
+        <td>0.2 – 100 s · 1 – 225</td>
+        <td class="zh">每手给引擎多少时间；起始手数用来只重算后半局。</td>
+        <td class="en" style="display:none">Time per move; the start move re-runs only the second half.</td></tr>
+      <tr><td class="k"><span class="zh">显示手数 · 棋子标注</span><span class="en">Move # · Labels</span></td>
+        <td><span class="zh">开 / 关</span><span class="en">On / Off</span></td>
+        <td class="zh">棋盘印不印手数；棋子上的胜率标签单独开关。</td>
+        <td class="en" style="display:none">Move numbers on the board; the stone label has its own switch.</td></tr>
+      <tr><td class="k"><span class="zh">显示</span><span class="en">Show</span></td>
+        <td><span class="zh">胜率 / 评估</span><span class="en">Win % / Eval</span></td>
+        <td class="zh">图表和棋子标签用胜率还是引擎分，随时切换。</td>
+        <td class="en" style="display:none">Whether the chart and labels show win rate or engine score.</td></tr>
+    </tbody>
+  </table>
+  <p class="zh">三个动作键：<b>继续分析</b>（只补没算过的手）、<b>计算评估</b>（交给主程序的评估通道）、<b>从新开始</b>。</p>
+  <p class="en">Three action keys: <b>Continue</b> (only fills moves with no result), <b>Evaluate</b>, <b>Restart</b>.</p>
+
+  <h2><span class="num">03</span><span class="zh">图表与可变滑动条</span><span class="en">Chart and range slider</span></h2>
+  <p class="zh">图表就在图 1 的左栏里：紫＝黑方胜率、蓝＝白方胜率，柱顶是合计胜率，柱底是手数，红点＝问题手。</p>
+  <p class="en">The chart sits in the left column of Fig. 1: violet = Black, blue = White, the number on top is the total win rate, the number below is the move, and a red dot marks a problem move.</p>
+  <table>
+    <thead><tr>
+      <th><span class="zh">操作</span><span class="en">Gesture</span></th>
+      <th><span class="zh">结果</span><span class="en">Result</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="k"><span class="zh">拖左端点</span><span class="en">Drag the left handle</span></td>
+        <td class="zh">改起点：从第几手开始看。</td><td class="en" style="display:none">Moves the start of the window.</td></tr>
+      <tr><td class="k"><span class="zh">拖右端点</span><span class="en">Drag the right handle</span></td>
+        <td class="zh">改终点：看到第几手为止。</td><td class="en" style="display:none">Moves the end of the window.</td></tr>
+      <tr><td class="k"><span class="zh">拖中间整段</span><span class="en">Drag the middle</span></td>
+        <td class="zh">起点终点一起平移，宽度不变。</td><td class="en" style="display:none">Pans the window, keeping its width.</td></tr>
+      <tr><td class="k"><span class="zh">不动它</span><span class="en">Leave it</span></td>
+        <td class="zh">一直跟着最新一手；默认最后 12 手。</td><td class="en" style="display:none">Follows the newest move; last 12 moves by default.</td></tr>
+    </tbody>
+  </table>
+  <p class="zh">范围最少约 <b>5 手</b>、最多 <b>225 手</b>（整局）；「独立窗口」把图表拖出来时同步显示同一段。</p>
+  <p class="en">The window holds about <b>5</b> to <b>225</b> moves; a detached chart window shows the same range.</p>
+
+  <h2><span class="num">04</span><span class="zh">问题手分级</span><span class="en">Mistake grading</span></h2>
+  <p class="zh">每一手按「相对引擎最佳手丢掉的胜率」分档，棋子与柱子同时着色。</p>
+  <p class="en">Every move is graded by the win rate it gave away, and stone and bar are coloured alike.</p>
+  <div class="grades">
+    <span class="grade"><i class="dot" style="background:#2f9e6c"></i><span class="zh">好棋 &lt; 2%</span><span class="en">Good &lt; 2%</span></span>
+    <span class="grade"><i class="dot" style="background:#79b84a"></i><span class="zh">一般 2–5%</span><span class="en">Fair 2–5%</span></span>
+    <span class="grade"><i class="dot" style="background:#d8b23c"></i><span class="zh">疑问 5–10%</span><span class="en">Inaccuracy 5–10%</span></span>
+    <span class="grade"><i class="dot" style="background:#e08a3c"></i><span class="zh">失误 10–20%</span><span class="en">Mistake 10–20%</span></span>
+    <span class="grade"><i class="dot" style="background:#d4553f"></i><span class="zh">恶手 20–30%</span><span class="en">Blunder 20–30%</span></span>
+    <span class="grade"><i class="dot" style="background:#a8321f"></i><span class="zh">严重 30–90%</span><span class="en">Severe 30–90%</span></span>
+    <span class="grade"><i class="dot" style="background:#5c1410"></i><span class="zh">败着 ≥ 90%</span><span class="en">Losing ≥ 90%</span></span>
+  </div>
+
+  <h2><span class="num">05</span><span class="zh">设置窗</span><span class="en">Settings</span></h2>
+  <figure>
+    <div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">设置 · 430 × 840</span><span class="en">Settings · 430 × 840</span></span></div>
+    <div class="shot-box" data-w="430" data-h="840" style="max-width:430px">
+      <iframe data-zh="preview/app-settings-zh" data-en="preview/app-settings-en" scrolling="no" tabindex="-1" aria-hidden="true" title="Settings window"></iframe>
+    </div>
+  </figure>
+  <figcaption>
+    <span class="zh"><b>图 2</b> 设置窗仍按 1:1.618 的窄面板排布，复盘版的设置少了「对局」和「窗口功能卡片」两块。</span>
+    <span class="en"><b>Fig. 2</b> The settings panel keeps its 1:1.618 narrow layout; the review edition drops the Game and Window-cards sections.</span>
+  </figcaption>
+
+  <div class="note">
+    <span class="zh"><b>说明</b>：以上页面由 4.52 的界面代码在无宿主环境里渲染后冻结成静态 HTML（不含任何脚本、棋盘已烤成位图），
+      所以能跟随本页语言与主题切换，也不会在你浏览时跑任何逻辑。</span>
+    <span class="en"><b>Note</b>: these panes were rendered from the 4.52 UI code without a host and frozen into static HTML
+      (no scripts, canvases baked to bitmaps), so they follow this page's language and theme and run nothing while you read.</span>
+  </div>
+
+  <footer>
+    <span class="zh"><a href="index.html">← 返回主页</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/tag/4.52.2">下载 4.52.2</a></span>
+    <span class="en"><a href="index.html">← Back to home</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/tag/4.52.2">Download 4.52.2</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var b = document.body;
+  var bZh = document.getElementById('lg-zh'), bEn = document.getElementById('lg-en');
+
+  function syncFrames() {
+    var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var en = b.classList.contains('lang-en');
+    [].forEach.call(document.querySelectorAll('iframe[data-zh]'), function (f) {
+      var base = f.getAttribute(en ? 'data-en' : 'data-zh');
+      if (!base) return;
+      var src = base + '-' + theme + '.html';
+      if (f.getAttribute('src') !== src) f.setAttribute('src', src);
+    });
+  }
+  function setLang(l) {
+    var en = l === 'en';
+    b.classList.toggle('lang-en', en);
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    bZh.classList.toggle('on', !en); bEn.classList.toggle('on', en);
+    bZh.setAttribute('aria-pressed', String(!en)); bEn.setAttribute('aria-pressed', String(en));
+    [].forEach.call(document.querySelectorAll('td.en'), function (c) { c.style.display = en ? 'table-cell' : 'none'; });
+    syncFrames();
+    try { localStorage.setItem('mg.site.lang', l); } catch (e) {}
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.style.colorScheme = t;
+    syncFrames();
+    try { localStorage.setItem('mg.site.theme', t); } catch (e) {}
+  }
+  bZh.onclick = function () { setLang('zh'); };
+  bEn.onclick = function () { setLang('en'); };
+  document.getElementById('themeBtn').onclick = function () {
+    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  };
+
+  function fit() {
+    [].forEach.call(document.querySelectorAll('.shot-box'), function (box) {
+      var f = box.querySelector('iframe'); if (!f) return;
+      var w = +(box.getAttribute('data-w') || 1440), h = +(box.getAttribute('data-h') || 900);
+      var k = box.clientWidth / w;
+      box.style.height = Math.round(h * k) + 'px';
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      f.style.transform = 'scale(' + k + ')';
+    });
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  fit(); setTimeout(fit, 400);
+
+  var saved = '';
+  try { saved = localStorage.getItem('mg.site.lang') || ''; } catch (e) {}
+  var q = (location.search.match(/[?&]lang=(zh|en)/) || [])[1];
+  setLang(q || (saved === 'en' || (!saved && /^en/i.test(navigator.language || '')) ? 'en' : 'zh'));
+  syncFrames();
+})();
+</script>
+</body>
+</html>
