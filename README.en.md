@@ -21,7 +21,36 @@ read-only and run nothing. There is one file per language and theme, and the sit
 `src` when either changes.
 
 
-- Download the desktop version: <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version/releases>
+- Download the desktop version: <https://github.com/xiaoxu4452/Meter-Gomoku/releases>
+
+## Publishing a release: the download link never changes
+
+Every download button points at a **version-free** address:
+
+```
+https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
+```
+
+GitHub resolves `releases/latest/download/<asset>` to the newest release itself, so shipping a new
+version needs **no page edit**, no script and no API — even where `api.github.com` is unreachable the
+button still fetches the current build.
+
+There is one condition: **the installer asset must be named `MeterGomoku-Setup.exe`** (put the version
+in the tag and the release title). A version in the file name (`…-4.523.exe`) or in the path
+(`releases/download/4.523/…`) breaks the link as soon as the next release appears.
+
+`tools/publish-release.ps1` follows the convention for you (it uploads the file under the fixed name):
+
+```powershell
+# publish
+.\tools\publish-release.ps1 -Installer "C:\...\MeterGomoku-Setup-4.53.exe" -Tag 4.53
+# verify what the site will serve
+.\tools\publish-release.ps1 -Check
+```
+
+The page also keeps one self-healing path: when `api.github.com` is reachable, JavaScript reads the
+newest release to label the button (`v4.523`, `38.9 MB`) and, if the asset was uploaded under a
+different name, points the link at that real file. Treat it as a safety net, not the mechanism.
 
 ## Two online calculators
 

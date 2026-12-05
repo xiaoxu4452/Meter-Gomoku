@@ -18,7 +18,35 @@ assets/calc-og.png    1200×630 社交分享缩略图
 已烤成内联位图，所以只读、不会跑逻辑；语言与主题各一份文件，主站切换时直接互换 iframe 的 `src`。
 
 
-- 下载最新桌面版本：<https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version/releases>
+- 下载最新桌面版本：<https://github.com/xiaoxu4452/Meter-Gomoku/releases>
+
+
+## 发布新版本：下载链接不用改
+
+页面上所有下载按钮都指向**不带版本号**的地址：
+
+```
+https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
+```
+
+`releases/latest/download/<asset>` 由 GitHub 自己解析到最新一版，所以发布新版本**不需要改页面**，
+也不依赖任何脚本或 API —— 即使访问不了 `api.github.com`，按钮照样下载最新包。
+
+代价只有一条约定：**安装包资产必须叫 `MeterGomoku-Setup.exe`**（版本号放在 tag 和发行标题里）。
+文件名或地址里带版本号（`…-4.523.exe`、`releases/download/4.523/…`）都会在下一版发布时失效。
+
+用 `tools/publish-release.ps1` 发布即可自动遵守这条约定（它会把文件按固定名上传）：
+
+```powershell
+# 发布
+.\tools\publish-release.ps1 -Installer "C:\...\MeterGomoku-Setup-4.53.exe" -Tag 4.53
+# 发布前/后核对线上会发什么
+.\tools\publish-release.ps1 -Check
+```
+
+页面里还留了一条自愈路径：`api.github.com` 能连通时，JS 会读最新 release 的版本号与体积来标注按钮
+（`v4.523`、`38.9 MB`）；万一把资产传成了别的名字，它也会临时把链接改指到那个真实文件。
+但这只是兜底，别依赖它。
 
 
 ## 两个在线计算器
