@@ -1008,7 +1008,6 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   var DL_MIRROR = 'https://ghproxy.net/';
   var DL_REPO = 'https://api.github.com/repos/xiaoxu4452/Meter-Gomoku/releases';
   var DL_LIST = DL_REPO + '?per_page=10';
-  var DL_LATEST = DL_REPO + '/latest';
   var DL_KEY = 'mg.latest.release.v4';
   var DL_TTL = 10 * 60 * 1000;      /* re-ask after 10 min ... */
   var DL_GC = 7 * 24 * 60 * 60 * 1000; /* ... and forget an answer older than 7 days */
@@ -1137,23 +1136,21 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
       credentials: 'omit',
       signal: dlCtrl ? dlCtrl.signal : undefined
     };
-    Promise.all([
-      fetch(DL_LIST, opt).then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; }),
-      fetch(DL_LATEST, opt).then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; })
-    ]).then(function (res) {
-      var list = res[0] && res[0].length !== undefined ? res[0] : [];
-      if (res[1] && res[1].tag_name) list = list.concat([res[1]]);
-      var info = dlPickRelease(list);
-      if (!info) throw new Error('no setup asset');
-      dlStore(info);
-      dlApply(info);
-    }).catch(function () {
-      /* API blocked, rate-limited or asset-less: keep the last known-good link. */
-    }).then(function () {
-      clearTimeout(dlTimer);
-    });
+    /* One request only: the list is sorted by published_at here anyway, so the
+       /latest endpoint (which follows created_at) adds nothing but quota use.
+       Unauthenticated api.github.com allows 60 calls an hour per IP. */
+    fetch(DL_LIST, opt).then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (list) {
+        var info = dlPickRelease(list && list.length !== undefined ? list : []);
+        if (!info) throw new Error('no setup asset');
+        dlStore(info);
+        dlApply(info);
+      }).catch(function () {
+        /* API blocked, rate-limited or asset-less: keep the last known-good link. */
+      }).then(function () {
+        clearTimeout(dlTimer);
+      });
   }
 
   if (!dlHit) dlRefresh();
