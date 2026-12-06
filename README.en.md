@@ -27,8 +27,9 @@ read-only and run nothing. There is one file per language and theme, and the sit
 
 On load the page resolves the download target itself, so a new release needs no page edit:
 
-1. **two sources** — it asks `api.github.com` (`releases?per_page=10`) first, then `ungh.cc`, a
-   CORS-enabled mirror of the same GitHub data with no key and no 60-per-hour-per-IP limit;
+1. **three sources, tried in order** — `api.github.com` (`releases?per_page=10`), then the same endpoint
+   through `gh-proxy.com` (CORS-readable, and its rate-limit bucket is not this visitor's IP), then
+   `ungh.cc` (a key-less mirror whose list is cached and can still describe the previous release);
 2. **newest tag by time** — sorted by `published_at` here (not GitHub's `/latest`, which follows
    `created_at`); drafts never count, and a prerelease only counts when no stable release exists;
 3. **version from the tag** — the tag wins; only when it is not numeric does the version in the
@@ -38,23 +39,29 @@ On load the page resolves the download target itself, so a new release needs no 
    hash side files (`.sig/.sha256/.txt`) are never mistaken for the build.
 
 So **the file name and type are free**: `MeterGomoku-Setup-4.53.exe` or `meter-gomoku-4.523.7z` are
-both followed, and the button shows the matching `v4.523` / `38.9 MB` (size from the real file). The
+both followed, and the button shows the matching `v4.52.7` / `38.9 MB` (size from the real file). The
 lookup repeats after ten minutes, when the tab is brought back to the front, and every fifteen minutes.
 
-Four fallback layers:
+**A known version is never downgraded**: a mirror can lag behind a fresh publish, so a candidate older
+than the remembered one (compared by `published_at`) is discarded instead of overwriting the label.
+
+Five fallback layers:
 
 | Layer | Source | Fails when |
 |---|---|---|
 | 1 | `api.github.com` | blocked or rate-limited (403) |
-| 2 | `ungh.cc` | rarely reachable issues |
-| 3 | `localStorage` (7 days, applied before any request) | first visit / another device / after 7 days |
-| 4 | the version-free href in the markup | only when the asset is not the constant name |
+| 2 | `gh-proxy.com` + the same endpoint | the mirror is rate-limited too (shared quota) |
+| 3 | `ungh.cc` | its data lags, or it is unreachable |
+| 4 | `localStorage` (7 days, applied before any request) | first visit / another device / after 7 days |
+| 5 | the version-free href in the markup | only when the asset is not the constant name |
 
-Layer 4 is
-`https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`, which never
-goes stale; it needs the asset to be called `MeterGomoku-Setup.exe`. With a different name the first two
-layers still resolve it — a 404 needs both sources down, no cache, and a non-constant name at once. For
-that case the note under the buttons links to the release page, which always works.
+Layer 5,
+`https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`, always
+points at the **true** newest release: so even when layers 1-3 all fail and the label still shows the
+previous version, the click downloads the current installer. It needs the asset to be called
+`MeterGomoku-Setup.exe`; with another name the page rebinds the link to the real file once it resolves
+it. A 404 needs all three sources down, no cache, and a non-constant name at once — for that case the
+note under the buttons links to the release page, which always works.
 
 `tools/publish-release.ps1` publishes under the constant name and verifies the result:
 

@@ -1017,7 +1017,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   var DL_MIRROR = 'https://gh-proxy.com/';
   var DL_REPO = 'https://api.github.com/repos/xiaoxu4452/Meter-Gomoku/releases';
   var DL_UNGH = 'https://ungh.cc/repos/xiaoxu4452/Meter-Gomoku/releases';
-  var DL_KEY = 'mg.latest.release.v5';
+  var DL_KEY = 'mg.latest.release.v6';
   var DL_TTL = 10 * 60 * 1000;         /* re-ask after 10 min ... */
   var DL_GC = 7 * 24 * 60 * 60 * 1000; /* ... forget an answer older than 7 days */
   var DL_NOTBUILD = /\.(sig|asc|sha1|sha256|sha512|md5|txt|json|ya?ml|md|url)$/i;
@@ -1031,14 +1031,20 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   function dlSize(n) {
     return (n && n > 0) ? (n / 1048576).toFixed(1) + ' MB' : '';
   }
+  /* A remembered answer is better than a stale one: the mirror caches its own copy
+     of the release list, so right after a publish it can still describe the
+     previous version. Nothing older than what we already know is ever applied. */
   function dlApply(info) {
     if (!info) return;
+    var known = dlRead();
+    if (known && known.pub && info.pub && info.pub < known.pub) return;
     if (info.tag) dlTags.forEach(function (el) { el.textContent = 'v' + info.tag; });
     if (info.name) dlNames.forEach(function (el) { el.textContent = info.name; });
     if (info.size > 0) dlSizes.forEach(function (el) { el.textContent = dlSize(info.size); });
-    /* Bind to the file that release actually published. Worth doing even when the
-       name happens to be the constant one: the exact URL proves the file exists. */
-    if (info.url) {
+    /* Only bind the exact file when its name is not the constant one: the constant
+       name is served by releases/latest/download, which GitHub resolves to the true
+       newest release even when every label source above is out of date. */
+    if (info.url && String(info.name || '').toLowerCase() !== DL_ASSET_LC) {
       dlMirrors.forEach(function (a) { a.setAttribute('href', DL_MIRROR + info.url); });
       dlDirects.forEach(function (a) { a.setAttribute('href', info.url); });
     }
@@ -1058,7 +1064,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   function dlStore(info) {
     try {
       localStorage.setItem(DL_KEY, JSON.stringify({
-        t: Date.now(), tag: info.tag, name: info.name, size: info.size, url: info.url
+        t: Date.now(), tag: info.tag, name: info.name, size: info.size, url: info.url, pub: info.pub || 0
       }));
     } catch (e) {}
   }
@@ -1146,6 +1152,11 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   }
   var DL_SOURCES = [
     { url: DL_REPO + '?per_page=10', norm: dlNormGh },
+    /* The same REST endpoint through a CORS-enabled mirror: a different rate-limit
+       bucket, so it often answers when this IP has spent its 60 requests. */
+    { url: 'https://gh-proxy.com/' + DL_REPO + '?per_page=10', norm: dlNormGh },
+    /* Last, because its copy of the release list is cached and can lag behind a
+       fresh publish; the picker never downgrades a newer known version. */
     { url: DL_UNGH, norm: dlNormUngh }
   ];
 
@@ -1164,7 +1175,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     var order = (stable.length ? stable : list).sort(function (a, b) { return b.pub - a.pub; });
     for (var i = 0; i < order.length; i++) {
       var a = dlPickAsset(order[i].assets);
-      if (a) return { tag: dlVerOf(order[i]), name: a.name, size: a.size, url: a.url };
+      if (a) return { tag: dlVerOf(order[i]), name: a.name, size: a.size, url: a.url, pub: order[i].pub };
     }
     return null;
   }

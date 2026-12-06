@@ -25,31 +25,36 @@ assets/calc-og.png    1200×630 社交分享缩略图
 
 页面加载时会自己解析下载地址，全程不需要改页面：
 
-1. **两个数据源** —— 先问 `api.github.com`（`releases?per_page=10`），失败或被限流就问
-   `ungh.cc`（同一份 GitHub 数据的 CORS 镜像，无需 key、没有 60 次/小时/IP 的限制）；
+1. **三个数据源，依次尝试** —— `api.github.com`（`releases?per_page=10`）→ 同一个接口走
+   `gh-proxy.com`（CORS 可读，限流额度与本机 IP 分开）→ `ungh.cc`（免 key 的 GitHub 数据镜像，
+   但它的列表有缓存，发布后可能还停留在上一版）；
 2. **按发布时间找最新 tag** —— 自己按 `published_at` 排序（不用 GitHub 的 `/latest`，它按
    `created_at`）；草稿永远跳过，**预发布（prerelease）只在没有正式版时才算**；
 3. **版本号取 tag** —— tag 不是数字时才退回发行标题里的版本号（老版本有过 tag 4.50 / 标题 4.51）；
 4. **取这一版实际发布的主文件** —— 该 release 里按优先级挑：安装包 `.exe` → 其它 `.exe` →
    压缩包（`.7z/.zip/.rar/.tar.gz/…`）→ 其它可下载文件；`.sig/.sha256/.txt` 这类绝不会被当成主文件。
-   挑中的资产的真实下载地址直接写进按钮。
 
 所以**文件名、扩展名随便变**：`MeterGomoku-Setup-4.53.exe`、`meter-gomoku-4.523.7z` 都能跟到，
-按钮上也会显示对应的 `v4.523` / `38.9 MB`（体积按实际文件算）。页面停留超过 10 分钟、
+按钮上也会显示对应的 `v4.52.7` / `38.9 MB`（体积按实际文件算）。页面停留超过 10 分钟、
 切回标签页、或每 15 分钟自动重查。
+
+**已知版本不会被降级**：镜像的列表可能比实际落后，所以如果一个来源给出的版本比已知的旧，
+标签保持不动（缓存里记了 `published_at`，旧的直接被丢掉）。
 
 **兜底共四层**：
 
 | 层 | 来源 | 失效场景 |
 |---|---|---|
 | 1 | `api.github.com` | 被墙 / 限流（403） |
-| 2 | `ungh.cc` | 极少数情况下也不通 |
-| 3 | `localStorage` 缓存（7 天，**先应用再请求**） | 首次访问 / 换设备 / 超 7 天 |
-| 4 | HTML 里的无版本静态地址 | 仅当资产不叫固定名 |
+| 2 | `gh-proxy.com` + 同一接口 | 镜像自身也被限流（共用额度） |
+| 3 | `ungh.cc` | 数据滞后，或也不通 |
+| 4 | `localStorage` 缓存（7 天，**先应用再请求**） | 首次访问 / 换设备 / 超 7 天 |
+| 5 | HTML 里的无版本静态地址 | 仅当资产不叫固定名 |
 
-第四层是 `https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`，
-永不过期；它只需要资产叫 `MeterGomoku-Setup.exe`。若该名不存在，前两层仍能正常解析 ——
-只有"两层都不通 + 无缓存 + 资产非固定名"同时发生才会落到一个 404，这种情况下页面上的
+第五层的 `https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`
+永远指向**真正的**最新一版：所以即使前三层全部失效、标签还停在上一版，点下去下载到的仍是最新安装包。
+它只需要资产叫 `MeterGomoku-Setup.exe`；若该名不存在，页面在解析到真实文件时会直接把链接改指过去 ——
+只有"三层都不通 + 无缓存 + 资产非固定名"同时发生才会落到 404，这种情况下页面上的
 「直接打开 release 页面」链接永远有效。
 
 发布用 `tools/publish-release.ps1`（固定名上传 + 发布后自检）：
