@@ -6,7 +6,7 @@ three-state pause key. Chinese version: [README.md](README.md).
 
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)
-ui-4.52.html          4.52 desktop interface (review analysis / controls / chart slider / settings)
+ui-4.52.html          4.52 desktop interface + detailed review guide (layout / controls / chart / history / report / shortcuts / FAQ)
 preview/app-*.html    frozen interface pages: main, review analysis and settings, ZH|EN x light|dark
 preview/calc-4.52.css the 4.52 stylesheet those pages were frozen against (older pages keep app.css)
 preview/app.css       the app's own stylesheet (older pages)

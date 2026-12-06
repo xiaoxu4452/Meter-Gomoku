@@ -61,6 +61,8 @@ figcaption{color:var(--mute); font-size:13px; margin:8px 2px 0}
 figcaption b{color:var(--sub)}
 
 table{width:100%; border-collapse:collapse; margin:14px 0; font-size:15px; background:var(--paper); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.table-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0}
+.table-scroll table{margin:0}
 th,td{text-align:left; padding:10px 14px; border-bottom:1px solid var(--line2); vertical-align:top}
 th{background:var(--code); font-size:13px; color:var(--sub); font-weight:600}
 tr:last-child td{border-bottom:0}
@@ -74,6 +76,23 @@ code{background:var(--code); border:1px solid var(--line2); border-radius:5px; p
 .zh .en,body:not(.lang-en) .en{display:none}
 body.lang-en .zh{display:none}
 body.lang-en .en{display:revert}
+.toc{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px}
+.toc a{font-size:13px; color:var(--sub); background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:5px 12px; text-decoration:none}
+.toc a:hover{border-color:var(--accent); color:var(--accent); text-decoration:none}
+.kbd{display:inline-block; min-width:22px; text-align:center; padding:1px 6px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; background:var(--paper); color:var(--ink); font:12px/1.5 ui-monospace,Consolas,monospace}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0}
+.grid2 .box{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
+.grid2 .box h3{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.grid2 .box p{margin:4px 0; font-size:14px; color:var(--sub)}
+.steps{counter-reset:step; list-style:none; padding:0; margin:14px 0}
+.steps li{counter-increment:step; position:relative; padding:10px 0 10px 42px; border-bottom:1px solid var(--line2); font-size:15px}
+.steps li:last-child{border-bottom:0}
+.steps li::before{content:counter(step); position:absolute; left:0; top:9px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; font:700 13px/26px system-ui,sans-serif; text-align:center}
+.faq{margin:10px 0; border-bottom:1px solid var(--line2); padding-bottom:10px}
+.faq:last-child{border-bottom:0}
+.faq b{display:block; color:var(--ink); margin-bottom:3px}
+.faq p{margin:0; color:var(--sub); font-size:14.5px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.table-scroll table{min-width:560px}}
 footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); color:var(--mute); font-size:13px}
 </style>
 </head>
@@ -89,16 +108,92 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
 <div class="wrap">
   <div class="eyebrow">Desktop interface · 4.52</div>
   <h1><span class="zh">桌面界面</span><span class="en">Desktop interface</span></h1>
-  <p class="lead zh">本版新增独立程序 <b>复盘分析</b>，主程序的计算评估也重排成四个互斥的键。</p>
-  <p class="lead en">This release adds the standalone <b>Review and analyze</b> program and
-    reshapes the trainer's analysis card into four mutually exclusive keys.</p>
+  <p class="lead zh">本页把 <b>复盘分析（Review and analyze）</b> 从启动到报告完整讲清楚：界面布局、控制栏、棋盘操作、图表与范围滑动条、问题手分级、历史与批量、Word 报告、快捷键和常见问题。</p>
+  <p class="lead en">This page covers <b>Review and analyze</b> end to end: layout, controls, board operations, the chart and range slider, mistake grading, history and batch work, the Word report, shortcuts and FAQ.</p>
+
+  <nav class="toc">
+    <a href="#review"><span class="zh">01 总览与布局</span><span class="en">01 Overview</span></a>
+    <a href="#controls"><span class="zh">02 控制栏</span><span class="en">02 Controls</span></a>
+    <a href="#chart"><span class="zh">03 图表与滑动条</span><span class="en">03 Chart</span></a>
+    <a href="#grades"><span class="zh">04 问题手分级</span><span class="en">04 Grading</span></a>
+    <a href="#history"><span class="zh">05 历史与批量</span><span class="en">05 History</span></a>
+    <a href="#report"><span class="zh">06 Word 报告</span><span class="en">06 Report</span></a>
+    <a href="#keys"><span class="zh">07 快捷键</span><span class="en">07 Shortcuts</span></a>
+    <a href="#settings"><span class="zh">08 设置</span><span class="en">08 Settings</span></a>
+    <a href="#faq"><span class="zh">09 常见问题</span><span class="en">09 FAQ</span></a>
+  </nav>
 
   <!-- 01 -->
-  <h2><span class="num">01</span><span class="zh">复盘分析</span><span class="en">Review and analyze</span></h2>
-  <p class="zh">独立可执行文件，和主程序共用同一套界面与 Rapfi 引擎，但<b>自己单独存档</b> —— 分析别人的棋谱不会动到你的对局记录。
-    左栏从上到下是控制栏、图表、分析日志；右侧是棋盘；底部是复盘控制条。</p>
-  <p class="en">A standalone executable sharing the UI and the Rapfi engine, with <b>its own archive</b> — analysing someone
-    else's game never touches your records. Left column: controls, chart, log. Right: the board. Bottom: the review bar.</p>
+  <h2 id="review"><span class="num">01</span><span class="zh">复盘分析：总览与布局</span><span class="en">Review and analyze: overview</span></h2>
+  <p class="zh"><b>复盘分析</b>是 4.52 起的独立程序：顶栏「复盘」直接启动它。它和训练器共用界面语言、主题与 Rapfi 引擎，
+    但运行<b>自己的引擎进程</b>、写入<b>自己的存档</b>。因此可以一边在训练器里对弈，一边复盘另一盘棋；
+    分析别人的棋谱也不会覆盖你的训练记录。</p>
+  <p class="en"><b>Review and analyze</b> is a standalone program introduced in 4.52, launched from the trainer's top bar.
+    It follows the trainer's language and theme and uses Rapfi, but runs <b>its own engine process</b> and writes to <b>its own archive</b>.
+    You can review one game while playing another in the trainer, and analysing someone else's record never overwrites your training data.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h3><span class="zh">它适合做什么</span><span class="en">What it is for</span></h3>
+      <p class="zh">把一盘已经下完的棋逐手读透：哪一手掉了多少胜率、引擎原本想下哪里、胜负从哪一手开始转向。</p>
+      <p class="en">Read a finished game move by move: how much win rate each move gave away, what the engine wanted, and where the game turned.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">它不会做什么</span><span class="en">What it does not do</span></h3>
+      <p class="zh">它不是对弈模式，也不会自动替你下棋；它只负责摆局面、逐手分析和整理结果。原来的「背诵 / 回顾复盘」仍在训练器里。</p>
+      <p class="en">It is not a play mode and never moves for you. It composes positions, analyses them and organises the results. The trainer's original recite / replay review is unchanged.</p>
+    </div>
+  </div>
+
+  <p class="zh">界面分五块，记住这五张卡片就不会找不到按钮：</p>
+  <p class="en">The window has five regions; these five cards are the map:</p>
+  <div class="grid2">
+    <div class="box">
+      <h3><span class="zh">左栏上：控制栏</span><span class="en">Left top: controls</span></h3>
+      <p class="zh">分析对象、规则、图表形态、分析时长、起始手数、显示手数、棋子标注、胜率 / 评估，以及开始 / 停止 / 继续分析、计算评估、重来。</p>
+      <p class="en">Analysis target, rule, chart type, time per move, start move, move numbers, stone labels, win-rate / eval display, plus Start / Stop / Continue, Evaluate and Reset.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">左栏中：图表</span><span class="en">Left middle: chart</span></h3>
+      <p class="zh">黑 / 白胜率柱状图或曲线、手数、问题手红点、范围滑动条、图例、独立窗口，以及「历史与批量」入口。</p>
+      <p class="en">Black / White win-rate bars or curve, move numbers, red problem-move dots, the range slider, legend, detach button and the History and batch entry.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">左栏下：状态 / 日志 / 代码</span><span class="en">Left bottom: status, log, code</span></h3>
+      <p class="zh">分析进度、剩余手数、引擎搜索日志、局面代码框，以及复制 / 粘贴 / 导入按钮。</p>
+      <p class="en">Progress and remaining moves, the engine log, the position-code box, and copy / paste / import keys.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">中间：棋盘</span><span class="en">Centre: board</span></h3>
+      <p class="zh">15×15 棋盘、棋子、手数、胜率 / 评估标签、当前手、坐标和悬停高亮；点击即可摆子。</p>
+      <p class="en">15×15 board with stones, move numbers, win-rate / eval labels, current move, coordinates and hover highlight; click to place stones.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">底部：复盘控制条</span><span class="en">Bottom: review bar</span></h3>
+      <p class="zh">开始分析、首步、前 / 后 5 步、上一步、下一步、尾步、新建一局、旋转、翻转、平移、生成分析报告。</p>
+      <p class="en">Start, first, ±5, previous / next, last, new game, rotate, flip, shift and Generate report.</p>
+    </div>
+  </div>
+
+  <h2><span class="num">01.1</span><span class="zh">五分钟上手</span><span class="en">Five-minute start</span></h2>
+  <ol class="steps zh">
+    <li><b>打开程序</b>：在训练器顶栏点「复盘」，或直接运行 <code>Review and analyze.exe</code>。</li>
+    <li><b>把棋摆进来</b>：在棋盘上点击落子；或把局面代码粘进左下角代码框；或点代码框的导入键读 SGF / TSV / CSV；也可以从「历史与批量」打开旧棋。</li>
+    <li><b>设分析参数</b>：分析对象选黑白 / 只黑 / 只白，规则选无禁手 / 长连不赢 / 有禁手，每手时长 0.2~100 秒；只想看后半局就把「起始手数」调大。</li>
+    <li><b>点「开始分析」</b>：棋子会逐手出现胜率 / 评估与手数；左栏图表同步生长。中途停过再点，按钮会变成「继续分析」，只补没算过的手。</li>
+    <li><b>读结果 / 出报告</b>：用底栏前后翻，悬停图表看某一手；最后点「生成分析报告」得到 Word，或在「历史与批量」里导出 SGF / CSV。</li>
+  </ol>
+  <ol class="steps en">
+    <li><b>Open it</b>: click Review in the trainer's top bar, or run <code>Review and analyze.exe</code> directly.</li>
+    <li><b>Bring in a game</b>: click the board to place stones, paste a position code into the code box, import SGF / TSV / CSV with the import key, or open an old game from History and batch.</li>
+    <li><b>Set the analysis</b>: both sides or one side, free / no-overline / Renju, 0.2–100 s per move; raise the start move to skip the opening.</li>
+    <li><b>Press Start analysis</b>: stones fill in with win rate / eval and move numbers while the chart grows. After a pause the button reads Continue and only fills moves with no result.</li>
+    <li><b>Read and export</b>: step through with the bottom bar and hover the chart; then Generate report for a Word document, or export SGF / CSV from History and batch.</li>
+  </ol>
+  <div class="note">
+    <span class="zh"><b>注意</b>：摆子不会自动分析，必须点「开始分析 / 继续分析」。这样你可以先把整盘棋摆完、确认无误，再决定花多少时间算。</span>
+    <span class="en"><b>Note</b>: placing stones never starts the engine by itself — press Start / Continue when the position is ready. That lets you finish composing before spending analysis time.</span>
+  </div>
 
   <figure>
     <div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">复盘分析 · 1440 × 900</span><span class="en">Review analysis · 1440 × 900</span></span></div>
@@ -107,11 +202,11 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
     </div>
   </figure>
   <figcaption>
-    <span class="zh"><b>图 1</b> 40 手对局的分析结果：每颗子带该手胜率，左侧柱状图与滑动条同步。</span>
-    <span class="en"><b>Fig. 1</b> A 40-move game analysed: every stone carries its win rate, the bars and slider follow.</span>
+    <span class="zh"><b>图 1</b> 40 手对局的分析结果：每颗子带该手胜率与手数，左侧柱状图与滑动条同步。</span>
+    <span class="en"><b>Fig. 1</b> A 40-move game analysed: every stone carries its win rate and move number, and the bars and slider follow.</span>
   </figcaption>
 
-  <h2><span class="num">02</span><span class="zh">控制栏</span><span class="en">Controls</span></h2>
+  <h2 id="controls"><span class="num">02</span><span class="zh">控制栏逐项说明</span><span class="en">Controls in detail</span></h2>
   <table>
     <thead><tr>
       <th><span class="zh">分组</span><span class="en">Group</span></th>
@@ -121,36 +216,44 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
     <tbody>
       <tr><td class="k"><span class="zh">分析对象</span><span class="en">Analyse</span></td>
         <td><span class="zh">黑白 / 只黑 / 只白</span><span class="en">Both / Black / White</span></td>
-        <td class="zh">只算一方时另一方的手数直接跳过，整局分析时间减半。</td>
-        <td class="en" style="display:none">Analysing one side skips the other's moves, halving the run time.</td></tr>
+        <td class="zh">只算一方时另一方的手数直接跳过，整局分析时间约减半；没算的那一方不会显示胜率和问题手等级。</td>
+        <td class="en" style="display:none">Analysing one side skips the other's moves and roughly halves the run time; the skipped side has no win rate or grading.</td></tr>
       <tr><td class="k"><span class="zh">规则</span><span class="en">Rule</span></td>
-        <td><span class="zh">无禁手 / 长连不禁 / 有禁手</span><span class="en">Free / No overline / Renju</span></td>
-        <td class="zh">与主程序一致；切换会清掉引擎缓存重新开始。</td>
-        <td class="en" style="display:none">Same rules as the trainer; switching clears the engine cache and restarts.</td></tr>
+        <td><span class="zh">无禁手 / 长连不赢 / 有禁手</span><span class="en">Free / No overline / Renju</span></td>
+        <td class="zh">与主程序一致；切换规则会清掉引擎缓存并从头开始，避免旧结果按新规则误读。</td>
+        <td class="en" style="display:none">Same rules as the trainer; switching clears the engine cache and restarts so old results are never read under a new rule.</td></tr>
       <tr><td class="k"><span class="zh">图表</span><span class="en">Chart</span></td>
         <td><span class="zh">柱状图 / 曲线</span><span class="en">Bars / Curve</span></td>
-        <td class="zh">柱状图看每一手的构成，曲线看整局走势。</td>
-        <td class="en" style="display:none">Bars show each move's split; the curve shows the whole game.</td></tr>
-      <tr><td class="k"><span class="zh">分析时长 · 起始手数</span><span class="en">Time · From</span></td>
-        <td>0.2 – 100 s · 1 – 225</td>
-        <td class="zh">每手给引擎多少时间；起始手数用来只重算后半局。</td>
-        <td class="en" style="display:none">Time per move; the start move re-runs only the second half.</td></tr>
+        <td class="zh">柱状图看每一手的构成，曲线看整局走势；两种形态共用同一批分析结果，随时切换不重算。</td>
+        <td class="en" style="display:none">Bars show each move's split, the curve shows the whole game; both read the same results, so switching never re-runs the engine.</td></tr>
+      <tr><td class="k"><span class="zh">分析时长</span><span class="en">Time per move</span></td>
+        <td>0.2 – 100 s</td>
+        <td class="zh">每手给引擎多少时间，支持一位小数。时间越长结果越稳定；复盘建议至少 1~3 秒，关键局再往上加。</td>
+        <td class="en" style="display:none">How long the engine may think per move, with one decimal. Longer is more stable; 1–3 s is a good review baseline, more for important games.</td></tr>
+      <tr><td class="k"><span class="zh">起始手数</span><span class="en">Start move</span></td>
+        <td>1 – 225</td>
+        <td class="zh">从第几手开始分析。调大可以跳过定式，只看中后盘；前面已经算过的手不会被清掉。</td>
+        <td class="en" style="display:none">The first move to analyse. Raise it to skip the opening and study the middlegame; results already computed before it are kept.</td></tr>
       <tr><td class="k"><span class="zh">显示手数 · 棋子标注</span><span class="en">Move # · Labels</span></td>
         <td><span class="zh">开 / 关</span><span class="en">On / Off</span></td>
-        <td class="zh">棋盘印不印手数；棋子上的胜率标签单独开关。</td>
-        <td class="en" style="display:none">Move numbers on the board; the stone label has its own switch.</td></tr>
+        <td class="zh">「显示手数」控制棋子上的手数；「棋子标注」单独控制胜率 / 评估文字。手数在上半圆、胜率或分数在下半圆。</td>
+        <td class="en" style="display:none">Move numbers and the win-rate / eval text have separate switches. The number sits in the upper half of a stone, the value in the lower half.</td></tr>
       <tr><td class="k"><span class="zh">显示</span><span class="en">Show</span></td>
         <td><span class="zh">胜率 / 评估</span><span class="en">Win % / Eval</span></td>
-        <td class="zh">图表和棋子标签用胜率还是引擎分，随时切换。</td>
-        <td class="en" style="display:none">Whether the chart and labels show win rate or engine score.</td></tr>
+        <td class="zh">图表和棋子标签用胜率还是引擎分，随时切换；底层数据不变。</td>
+        <td class="en" style="display:none">Whether the chart and labels show win rate or engine score; the underlying data is unchanged.</td></tr>
     </tbody>
   </table>
-  <p class="zh">三个动作键：<b>继续分析</b>（只补没算过的手）、<b>计算评估</b>（交给主程序的评估通道）、<b>从新开始</b>。</p>
-  <p class="en">Three action keys: <b>Continue</b> (only fills moves with no result), <b>Evaluate</b>, <b>Restart</b>.</p>
+  <p class="zh">三个动作键：<b>开始分析</b>（首次运行；分析中会变成「停止分析」，停下后再变成「继续分析」）、<b>计算评估</b>（展开与训练器相同的分析卡，走复盘自己的分析通道，复盘分析先暂停，收起后继续）、<b>重来</b>（清空棋盘和分析结果，重新摆一盘）。</p>
+  <p class="en">Three action keys: <b>Start analysis</b> (becomes Stop while running and Continue after a stop), <b>Evaluate</b> (opens the same analysis card as the trainer, using Review's own analysis channel; Review pauses until you close it), and <b>Reset</b> (clears the board and all results).</p>
+  <p class="zh">控制栏的选择会自动记住：下次打开复盘分析仍是同一套分析对象、规则、时长、起始手数和显示选项。</p>
+  <p class="en">The control choices are remembered: the next launch keeps the same target, rule, time, start move and display switches.</p>
 
-  <h2><span class="num">03</span><span class="zh">图表与可变滑动条</span><span class="en">Chart and range slider</span></h2>
-  <p class="zh">图表就在图 1 的左栏里：紫＝黑方胜率、蓝＝白方胜率，柱顶是合计胜率，柱底是手数，红点＝问题手。</p>
-  <p class="en">The chart sits in the left column of Fig. 1: violet = Black, blue = White, the number on top is the total win rate, the number below is the move, and a red dot marks a problem move.</p>
+  <h2 id="chart"><span class="num">03</span><span class="zh">图表与可变滑动条</span><span class="en">Chart and range slider</span></h2>
+  <p class="zh">图表就在图 1 的左栏里：紫＝黑方胜率、蓝＝白方胜率，柱顶是合计胜率，柱底是手数，红点＝问题手。柱状图适合看每一手的构成，曲线适合看整局走势；两种形态共用同一批结果，切换不会重算。</p>
+  <p class="en">The chart sits in the left column of Fig. 1: violet = Black, blue = White, the number on top is the total win rate, the number below is the move, and a red dot marks a problem move. Bars show each move's split; the curve shows the whole game. Both read the same results, so switching never re-runs the engine.</p>
+  <p class="zh">把鼠标停在柱子或曲线点上，顶部状态栏会显示该手的手数、执子方、双方胜率、评估和该手质量；棋盘上对应的棋子会加虚线框。移开后回到最后已分析手的信息。</p>
+  <p class="en">Hover a bar or a curve point: the status line shows the move number, side, both win rates, eval and the move's quality, while the matching stone gets a dashed outline. Move away and it returns to the last analysed move.</p>
   <table>
     <thead><tr>
       <th><span class="zh">操作</span><span class="en">Gesture</span></th>
@@ -165,14 +268,16 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
         <td class="zh">起点终点一起平移，宽度不变。</td><td class="en" style="display:none">Pans the window, keeping its width.</td></tr>
       <tr><td class="k"><span class="zh">不动它</span><span class="en">Leave it</span></td>
         <td class="zh">一直跟着最新一手；默认最后 12 手。</td><td class="en" style="display:none">Follows the newest move; last 12 moves by default.</td></tr>
+      <tr><td class="k"><span class="zh">点「独立窗口」</span><span class="en">Detach</span></td>
+        <td class="zh">把图表拖到单独窗口，主窗与它同步显示同一段范围。</td><td class="en" style="display:none">Pops the chart into its own window; both windows show the same range.</td></tr>
     </tbody>
   </table>
-  <p class="zh">范围最少约 <b>5 手</b>、最多 <b>225 手</b>（整局）；「独立窗口」把图表拖出来时同步显示同一段。</p>
-  <p class="en">The window holds about <b>5</b> to <b>225</b> moves; a detached chart window shows the same range.</p>
+  <p class="zh">范围最少约 <b>5 手</b>（不足 5 手时按整局）、最多 <b>225 手</b>（整局）；「独立窗口」关掉后主图立即恢复。</p>
+  <p class="en">The window holds about <b>5</b> moves (the whole game if shorter) up to <b>225</b>; closing the detached window restores the inline chart immediately.</p>
 
-  <h2><span class="num">04</span><span class="zh">问题手分级</span><span class="en">Mistake grading</span></h2>
-  <p class="zh">每一手按「相对引擎最佳手丢掉的胜率」分档，棋子与柱子同时着色。</p>
-  <p class="en">Every move is graded by the win rate it gave away, and stone and bar are coloured alike.</p>
+  <h2 id="grades"><span class="num">04</span><span class="zh">问题手分级</span><span class="en">Mistake grading</span></h2>
+  <p class="zh">每一手按「相对引擎最佳手丢掉的胜率」分档，棋子与柱子同时着色。只分析一方时，只有那一方会被评级。</p>
+  <p class="en">Every analysed move is graded by the win rate it gave away versus the engine's best move, colouring the stone and bar together. With one-side analysis, only that side is graded.</p>
   <div class="grades">
     <span class="grade"><i class="dot" style="background:#2f9e6c"></i><span class="zh">好棋 &lt; 2%</span><span class="en">Good &lt; 2%</span></span>
     <span class="grade"><i class="dot" style="background:#79b84a"></i><span class="zh">一般 2–5%</span><span class="en">Fair 2–5%</span></span>
@@ -182,8 +287,116 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
     <span class="grade"><i class="dot" style="background:#a8321f"></i><span class="zh">严重 30–90%</span><span class="en">Severe 30–90%</span></span>
     <span class="grade"><i class="dot" style="background:#5c1410"></i><span class="zh">败着 ≥ 90%</span><span class="en">Losing ≥ 90%</span></span>
   </div>
+  <p class="zh">这里的七档是<b>棋盘逐手标签</b>。Word 报告里的「极佳 / 优秀 / 良好 / 不精确 / 失误 / 败着」是另一套<b>整局质量评级</b>，两套不要混在一起看。</p>
+  <p class="en">These seven bands are <b>per-move board labels</b>. The Word report uses a separate six-level <b>overall quality scale</b> (excellent / great / good / inaccuracy / mistake / losing); do not confuse the two.</p>
+  <div class="note">
+    <span class="zh"><b>怎样读得更准</b>：短时长（0.2~0.5 秒）只适合快速扫一眼，容易把好棋标成疑问；关键局把每手时间加到 3~10 秒，再点一次「继续分析」可覆盖旧结果。规则切换会清空缓存，旧评级不会残留。</span>
+    <span class="en"><b>For stable grading</b>: 0.2–0.5 s per move is only a quick scan and may label good moves as inaccuracies. For important games use 3–10 s and run Continue again to overwrite older results. Changing the rule clears the cache so no stale grades remain.</span>
+  </div>
 
-  <h2><span class="num">05</span><span class="zh">设置窗</span><span class="en">Settings</span></h2>
+  <h2 id="history"><span class="num">05</span><span class="zh">历史与批量分析</span><span class="en">History and batch analysis</span></h2>
+  <p class="zh">左栏图表的「历史与批量」把多盘棋放在一个列表里：左边选棋、右边看棋盘。列表分「导入」和「历史」两页：
+    「导入」是你手动加进来的条目，「历史」是复盘分析保存过的棋谱。新加入的条目一律排在最上面，所以从上到下就是由新到旧。</p>
+  <p class="en">History and batch in the chart header keeps many games in one list: pick on the left, view the board on the right. It has two tabs:
+    Import for entries you added, History for games saved by Review. New entries always go to the top, so the list reads newest to oldest.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h3><span class="zh">把棋加进来</span><span class="en">Add games</span></h3>
+      <p class="zh">「文件」可一次选多个 txt / tsv / csv / json / sgf；也可以把文件拖进列表。左下角代码框支持直接粘贴（包括 Win+V 剪贴板面板里点一条），按「加载」按当前规则摆出局面；在批量页按 Ctrl+V 也会把代码加进列表。</p>
+      <p class="en">File accepts multiple txt / tsv / csv / json / sgf files, and files can be dropped onto the list. The code box accepts direct paste (including a Win+V clipboard-panel pick) and Load composes the position under the current rule; Ctrl+V on the batch page also adds the code to the list.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">批量分析</span><span class="en">Batch analysis</span></h3>
+      <p class="zh">列表非空时出现「批量分析」。可以全选或只选几盘，统一用当前分析对象、规则和每手时长排队计算；中途可暂停、继续，每盘的状态和结果直接写回列表与历史。</p>
+      <p class="en">Batch analysis appears when the list is not empty. Select all or a few games and queue them with the current target, rule and time per move; pause and resume at any point, and each game's status and results are written back to the list and history.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">筛选与同步</span><span class="en">Filter and sync</span></h3>
+      <p class="zh">历史可按全部 / 最近一个月 / 最近一周 / 指定日期筛选；训练器的历史对局会自动同步进来，但只有真正分析完成后才显示规则标签，避免把文件名里的规则当成已分析。</p>
+      <p class="en">History filters by all / last month / last week / a chosen date. Trainer history is synced automatically; a rule label appears only after the game has actually been analysed, so a rule in the filename is never mistaken for a result.</p>
+    </div>
+    <div class="box">
+      <h3><span class="zh">导出与整理</span><span class="en">Export and organise</span></h3>
+      <p class="zh">「导出」单选时写一个 CSV，多选时合并成一个 CSV（条目之间空行分隔）；「导出为 SGF」按当前规则写标准棋谱。复制把局面代码放进剪贴板；重命名只改显示名；删除会同时清理列表与历史文件，且不可撤销。</p>
+      <p class="en">Export writes one CSV for a single item and merges several selected items into one CSV (blank line between games); Export as SGF writes a standard record under the current rule. Copy puts the position code on the clipboard, Rename only changes the display name, and Delete removes both the list entry and the history file; it cannot be undone.</p>
+    </div>
+  </div>
+
+  <p class="zh">右键菜单按当前页签不同，但都保持「常用操作在前、删除在最后」：</p>
+  <p class="en">The context menu depends on the tab, always keeping common actions first and Delete last:</p>
+  <table>
+    <thead><tr>
+      <th><span class="zh">页签</span><span class="en">Tab</span></th>
+      <th><span class="zh">右键菜单</span><span class="en">Context menu</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="k"><span class="zh">导入</span><span class="en">Import</span></td>
+        <td class="zh">载入棋盘 / 重命名 / 复制 / 导出 / 导出为 SGF / 生成分析报告 / 删除。未分析时「生成分析报告」置灰。</td>
+        <td class="en" style="display:none">Load board / Rename / Copy / Export / Export as SGF / Generate report / Delete. Generate report is greyed out until the game has results.</td></tr>
+      <tr><td class="k"><span class="zh">历史</span><span class="en">History</span></td>
+        <td class="zh">载入棋盘 / 导出为 SGF / 复制 / 导出 / 生成分析报告 / 删除。</td>
+        <td class="en" style="display:none">Load board / Export as SGF / Copy / Export / Generate report / Delete.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="report"><span class="num">06</span><span class="zh">Word 分析报告</span><span class="en">Word analysis report</span></h2>
+  <p class="zh">当前棋局分析完成后，点底部「生成分析报告」；也可以在某一条目的右键菜单里生成。报告读取的是<b>已经算好的结果</b>，不会再跑一遍引擎，所以生成很快。未分析或只算了一半时，报告里的准确率、等级分和关键时刻会不完整，建议先点「继续分析」补齐。</p>
+  <p class="en">When the current game has results, press Generate report in the bottom bar, or use the item's context menu. The report reads the <b>existing analysis</b> and never re-runs the engine, so it is fast. With no analysis or a half-finished run, accuracy, rating and key moments are incomplete — press Continue first.</p>
+  <p class="zh">一份完整报告包含：</p>
+  <p class="en">A full report contains:</p>
+  <ul class="zh">
+    <li><b>封面与本局速览</b>：对局名称、日期、规则、手数、结果、执子方、开局名称（可识别时）和棋盘图。</li>
+    <li><b>棋力评估</b>：综合准确率、好手率、平均损失、估算等级分与分段。准确率用指数衰减模型，过滤终局手、禁手手、被迫手和已经失去悬念的手，避免“最后一手必输”把整局拉低。</li>
+    <li><b>棋风画像</b>：偏进攻 / 均衡 / 偏稳健，以及开局风格解读。</li>
+    <li><b>阶段走势</b>：开局、中盘、残局的准确率与胜率变化，指出哪一段掉得最多。</li>
+    <li><b>关键时刻</b>：按胜率摆动挑出最关键的几手，逐手写“发生了什么、引擎想下哪里、更好的选择是什么”。</li>
+    <li><b>逐手评级表</b>：手数、执子方、坐标、胜率、评估、损失、质量、引擎最佳点。</li>
+    <li><b>双方表现与建议</b>：分别总结黑 / 白的长处与最需要练的地方。</li>
+    <li><b>评估方法</b>：把准确率、评级、等级分的口径写清楚，方便复查。</li>
+    <li><b>胜率走势图</b>：横向页面，完整画出一局的胜率曲线。</li>
+  </ul>
+  <ul class="en">
+    <li><b>Cover and game summary</b>: name, date, rule, move count, result, sides, opening name when recognisable, and a board image.</li>
+    <li><b>Strength estimate</b>: overall accuracy, good-move rate, average loss, estimated rating and band. Accuracy uses an exponential-decay model and ignores terminal, forbidden, forced and already-decided moves, so a forced last move cannot drag the whole game down.</li>
+    <li><b>Style profile</b>: attacking / balanced / steady, plus an opening-style note.</li>
+    <li><b>Phase trend</b>: accuracy and win-rate change in opening, middlegame and endgame, naming the worst stretch.</li>
+    <li><b>Key moments</b>: the biggest win-rate swings, each explained as what happened, what the engine wanted and what the better choice was.</li>
+    <li><b>Move table</b>: move, side, coordinate, win rate, eval, loss, quality and the engine's best point.</li>
+    <li><b>Both sides</b>: separate summaries of Black's and White's strengths and the one thing each should practise.</li>
+    <li><b>Method notes</b>: the exact accuracy, grade and rating conventions, so the numbers can be checked.</li>
+    <li><b>Win-rate chart</b>: a landscape page with the full game curve.</li>
+  </ul>
+  <div class="note">
+    <span class="zh"><b>等级分口径</b>：估算等级分是 800–3300 的参考分段（3000 分制），按准确率映射，不是官方段位，也不等于引擎强度。AI 对局在短时长或大量均势手时也可能低于 3000 分，这是正常现象。</span>
+    <span class="en"><b>Rating scale</b>: the estimate is a reference band from 800 to 3300 on a 3000-point scale, mapped from accuracy. It is not an official rank and not the engine's strength. AI games can fall below 3000 with short thinking time or many equal moves; that is expected.</span>
+  </div>
+
+  <h2 id="keys"><span class="num">07</span><span class="zh">快捷键</span><span class="en">Shortcuts</span></h2>
+  <p class="zh">光标不在代码框 / 重命名输入框时，下列快捷键直接生效：</p>
+  <p class="en">These work whenever the caret is not inside the code box or a rename field:</p>
+  <table>
+    <thead><tr>
+      <th><span class="zh">按键</span><span class="en">Key</span></th>
+      <th><span class="zh">动作</span><span class="en">Action</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="k"><span class="kbd">Space</span></td><td class="zh">开始 / 停止 / 继续分析</td><td class="en" style="display:none">Start / stop / continue analysis</td></tr>
+      <tr><td class="k"><span class="kbd">←</span> <span class="kbd">A</span></td><td class="zh">上一步</td><td class="en" style="display:none">Previous move</td></tr>
+      <tr><td class="k"><span class="kbd">→</span> <span class="kbd">D</span></td><td class="zh">下一步</td><td class="en" style="display:none">Next move</td></tr>
+      <tr><td class="k"><span class="kbd">↑</span> <span class="kbd">W</span></td><td class="zh">前进 5 手</td><td class="en" style="display:none">Forward 5 moves</td></tr>
+      <tr><td class="k"><span class="kbd">↓</span> <span class="kbd">S</span></td><td class="zh">后退 5 手</td><td class="en" style="display:none">Back 5 moves</td></tr>
+      <tr><td class="k"><span class="kbd">N</span></td><td class="zh">新建一局</td><td class="en" style="display:none">New game</td></tr>
+      <tr><td class="k"><span class="kbd">Q</span> <span class="kbd">E</span></td><td class="zh">整体逆时针 / 顺时针旋转 90°</td><td class="en" style="display:none">Rotate the whole board 90° counter-clockwise / clockwise</td></tr>
+      <tr><td class="k"><span class="kbd">Z</span></td><td class="zh">显示 / 隐藏手数</td><td class="en" style="display:none">Toggle move numbers</td></tr>
+      <tr><td class="k"><span class="kbd">X</span></td><td class="zh">显示 / 隐藏坐标</td><td class="en" style="display:none">Toggle coordinates</td></tr>
+      <tr><td class="k"><span class="kbd">C</span></td><td class="zh">显示 / 隐藏棋子胜率标签</td><td class="en" style="display:none">Toggle stone win-rate labels</td></tr>
+      <tr><td class="k"><span class="kbd">Ctrl</span> + <span class="kbd">C</span></td><td class="zh">复制当前局面代码</td><td class="en" style="display:none">Copy the current position code</td></tr>
+      <tr><td class="k"><span class="kbd">Ctrl</span> + <span class="kbd">V</span></td><td class="zh">粘贴并载入局面代码</td><td class="en" style="display:none">Paste and load a position code</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="settings"><span class="num">08</span><span class="zh">设置窗</span><span class="en">Settings</span></h2>
   <figure>
     <div class="shot-bar"><i></i><i></i><i></i><span><span class="zh">设置 · 430 × 840</span><span class="en">Settings · 430 × 840</span></span></div>
     <div class="shot-box" data-w="430" data-h="840" style="max-width:430px">
@@ -195,6 +408,48 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
     <span class="en"><b>Fig. 2</b> The settings panel keeps its 1:1.618 narrow layout; the review edition drops the Game and Window-cards sections.</span>
   </figcaption>
 
+  <h2 id="faq"><span class="num">09</span><span class="zh">常见问题</span><span class="en">FAQ</span></h2>
+  <div class="faq">
+    <b><span class="zh">新导入的棋为什么跑到了最上面？</span><span class="en">Why does a newly imported game jump to the top?</span></b>
+    <p class="zh">列表按“新到旧”排列：每次导入、粘贴或从训练器同步的新条目都放在首位；历史页再按日期和名称倒序，所以从上往下读就是最近的棋在前。</p>
+    <p class="en">The list is newest-first: every import, paste or trainer sync goes to the top, and the History tab sorts by date then name descending, so the most recent game is always first.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">Win+V 剪贴板面板里点了条目，代码框还是空的？</span><span class="en">I picked a Win+V clipboard item but the code box stayed empty.</span></b>
+    <p class="zh">先确认代码面板是打开的（左上角显示「关闭代码」）。4.52.6 起代码面板打开时会监听系统剪贴板，从面板选择条目后会自动回填；如果仍不生效，点工具栏的「粘贴」按钮直接读取剪贴板。</p>
+    <p class="en">Make sure the code panel is open (the top-left key reads Close code). From 4.52.6 the panel watches the system clipboard and fills automatically after a clipboard-panel pick; if it still does not, press Paste in the toolbar to read the clipboard directly.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">为什么「生成分析报告」是灰的？</span><span class="en">Why is Generate report greyed out?</span></b>
+    <p class="zh">这条棋还没有分析结果。先在棋盘上点「开始分析」，等至少几手算完，再右键或点底部按钮生成；历史条目没有分析结果时同样置灰。</p>
+    <p class="en">The game has no analysis yet. Press Start analysis, let at least a few moves finish, then generate from the context menu or the bottom bar. History items without results are greyed out the same way.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">AI 下的棋，估算等级分怎么还不到 3000？</span><span class="en">Why is an AI game still rated below 3000?</span></b>
+    <p class="zh">等级分是按准确率映射的 800~3300 参考分段，不是引擎强度。短时长、大量均势手、被迫手都会拉低准确率；把每手时间加到 3~10 秒重新分析，分数通常会更接近真实水平。</p>
+    <p class="en">The rating is a reference band from 800 to 3300 mapped from accuracy, not engine strength. Short thinking time, many equal moves and forced moves all lower accuracy; re-run at 3–10 s per move and it usually gets closer to the real level.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">为什么有些手没有胜率或评级？</span><span class="en">Why do some moves have no win rate or grade?</span></b>
+    <p class="zh">常见原因：分析对象只选了黑或白；「起始手数」调大后前面的手不重算；该手是终局手、禁手手或被迫手，会被过滤；或者分析还没跑到那一手。点「继续分析」补齐即可。</p>
+    <p class="en">Usually because only one side was selected, Start move skipped earlier moves, the move is terminal / forbidden / forced and therefore filtered, or the run has not reached it. Press Continue to fill the rest.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">改了规则或分析时长，旧结果还能用吗？</span><span class="en">Can old results be reused after changing the rule or time?</span></b>
+    <p class="zh">改规则会清空引擎缓存并从头分析，旧结果不会混用；只改时长不会清结果，再点「继续分析」会用新时长覆盖对应手。改「分析对象」同样只补对应一方。</p>
+    <p class="en">Changing the rule clears the engine cache and starts over, so old results are never mixed in. Changing only the time keeps results; Continue overwrites the affected moves with the new time. Changing the target side only fills that side.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">复盘分析和训练器会互相抢引擎吗？</span><span class="en">Do Review and the trainer fight over the engine?</span></b>
+    <p class="zh">不会。复盘分析有自己的引擎进程和存档；在复盘里点「计算评估」会临时暂停复盘分析，展开同一套分析卡，收起后继续。两边可以同时开。</p>
+    <p class="en">No. Review has its own engine process and archive. Evaluate pauses Review and opens the same analysis card, then resumes when you close it. Both can run at once.</p>
+  </div>
+  <div class="faq">
+    <b><span class="zh">报告为什么没有大段空白？</span><span class="en">Why is the report so compact?</span></b>
+    <p class="zh">4.52.6 起报告只保留封面后的一个分页，棋力评估、走势、关键时刻、逐手表、建议和方法自然衔接，只有走势图单独用横向页面，避免为了分页留下大片空白。</p>
+    <p class="en">From 4.52.6 the report keeps only one page break after the cover; strength, flow, key moments, the move table, advice and method flow together, and only the chart gets a landscape page, so there are no large empty pages.</p>
+  </div>
+
   <div class="note">
     <span class="zh"><b>说明</b>：以上页面由 4.52 的界面代码在无宿主环境里渲染后冻结成静态 HTML（不含任何脚本、棋盘已烤成位图），
       所以能跟随本页语言与主题切换，也不会在你浏览时跑任何逻辑。</span>
@@ -203,8 +458,8 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
   </div>
 
   <footer>
-    <span class="zh"><a href="index.html">← 返回主页</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/tag/4.52.2">下载 4.52.2</a></span>
-    <span class="en"><a href="index.html">← Back to home</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/tag/4.52.2">Download 4.52.2</a></span>
+    <span class="zh"><a href="index.html">← 返回主页</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest">下载最新版</a></span>
+    <span class="en"><a href="index.html">← Back to home</a> · <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest">Download latest</a></span>
   </footer>
 </div>
 
@@ -244,6 +499,14 @@ footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); colo
   document.getElementById('themeBtn').onclick = function () {
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   };
+
+  [].forEach.call(document.querySelectorAll('table'), function (t) {
+    if (t.parentNode && t.parentNode.classList.contains('table-scroll')) return;
+    var w = document.createElement('div');
+    w.className = 'table-scroll';
+    t.parentNode.insertBefore(w, t);
+    w.appendChild(t);
+  });
 
   function fit() {
     [].forEach.call(document.querySelectorAll('.shot-box'), function (box) {

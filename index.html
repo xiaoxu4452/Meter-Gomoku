@@ -518,7 +518,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <span class="en"><b>Fig. 1</b> Main window: engine dashboard (left), board (centre), analysis panel (right).</span>
   </figcaption>
 
-  <p><a class="btnline" href="ui-4.52.html"><span class="zh">看 4.52 桌面界面（复盘分析 / 设置，可切中英与深浅色）→</span><span class="en">See the 4.52 desktop interface (review analysis / settings, follows language and theme) →</span></a></p>
+  <p><a class="btnline" href="ui-4.52.html"><span class="zh">详细了解 4.52 界面 →</span><span class="en">Explore the 4.52 interface →</span></a></p>
 
   <table class="ftable">
     <caption class="sr-only">
@@ -696,11 +696,12 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 <!-- ================================================================ 06 -->
 <section class="sheet" id="s7">
   <h2><span class="num">06</span><span class="zh">复盘分析</span><span class="en">Review analysis</span></h2>
-  <p class="zh">4.52 起，复盘升级成独立程序 <b>Review and analyze（复盘分析）</b>：顶栏「复盘」会直接把它拉起来。
-    它和主程序共用同一套界面与 Rapfi 引擎，但<b>自己单独存档</b> —— 分析别人的棋谱不会动到你的对局记录。</p>
+  <p class="zh">4.52 起，复盘升级成独立程序 <b>Review and analyze（复盘分析）</b>：顶栏「复盘」直接把它拉起来。
+    它和主程序共用界面语言、主题与 Rapfi 引擎，但<b>使用自己的引擎进程和独立存档</b> —— 分析别人的棋谱不会动到你的对局记录，
+    也不会打断训练器正在进行的对局。</p>
   <p class="en">From 4.52 the review is a standalone program, <b>Review and analyze</b>, launched from the top bar.
-    It shares the UI and the Rapfi engine with the trainer but keeps <b>its own archive</b>, so analysing
-    someone else's game never touches your records.</p>
+    It follows the trainer's language and theme and uses Rapfi, but runs <b>its own engine process and its own archive</b> —
+    analysing someone else's game never touches your records or interrupts a game in the trainer.</p>
 
   <figure class="shot">
     <div class="shot-bar"><i></i><i></i><i></i><span>Review and analyze</span></div>
@@ -710,24 +711,30 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     </div>
   </figure>
   <figcaption>
-    <span class="zh"><b>图 2</b> 复盘分析：左＝控制栏 / 图表 / 分析日志，中＝棋盘，底＝复盘控制条（跟随语言与深浅主题）。</span>
-    <span class="en"><b>Fig. 2</b> Review analysis: controls, chart and log on the left, board in the middle, review bar at the bottom (follows language and theme).</span>
+    <span class="zh"><b>图 2</b> 复盘分析：左＝控制栏 / 图表 / 引擎日志 / 局面代码，中＝棋盘，底＝复盘控制条（跟随语言与深浅主题）。</span>
+    <span class="en"><b>Fig. 2</b> Review analysis: controls, chart, engine log and position code on the left; board in the middle; review bar at the bottom (follows language and theme).</span>
   </figcaption>
   <ul class="zh">
-    <li><b>逐手分析</b>：分析对象可选黑 / 白 / 黑白，每手 0.2~100 秒，可指定起始手数；中途再按「继续分析」只补没算过的手。</li>
-    <li><b>图表 + 可变滑动条</b>：柱状图 / 曲线两态，默认最后 12 手；拖两端改范围、拖中间整段平移（约 5~225 手），没拖过时一直跟随最新一手。</li>
-    <li><b>问题手分级</b>：按胜率损失分七档（好棋 / 一般 / 疑问 / 失误 / 恶手 / 严重 / 败着），棋盘与图表同步标注。</li>
-    <li><b>历史与导出</b>：分析过的对局集中在「历史与批量分析」里，可筛选、合并导出 CSV / TSV / JSON，并生成 Word 分析报告。</li>
-    <li>原来的<b>背诵 / 回顾复盘</b>仍在，复盘分析是另一套：一个练记忆，一个把棋读透。</li>
+    <li><b>逐手分析</b>：分析对象可选黑白 / 只黑 / 只白，每手 0.2~100 秒，可指定起始手数跳过定式；中途再按「继续分析」只补没算过的手，已算结果不重跑。</li>
+    <li><b>棋盘与控制条</b>：每颗子标出手数与胜率 / 评估，可切「显示手数」「棋子标注」「胜率 / 评估」；底部支持首步、前 / 后 5 步、上一步、下一步、尾步、新建一局，以及整体旋转、翻转、平移。</li>
+    <li><b>图表 + 可变滑动条</b>：柱状图 / 曲线两态，紫＝黑、蓝＝白；默认跟随最新 12 手，拖两端改范围、拖中间整段平移（约 5~225 手），不拖时一直跟随最新一手；图表可拖到独立窗口。</li>
+    <li><b>问题手分级</b>：按相对引擎最佳手丢掉的胜率分七档（好棋 / 一般 / 疑问 / 失误 / 恶手 / 严重 / 败着），棋盘、柱子和文字同步着色。</li>
+    <li><b>历史与批量</b>：新导入的条目自动置顶，由上到下就是新到旧；支持 txt / tsv / csv / json / sgf 导入，代码框可直接粘贴（含 Win+V 剪贴板面板选择），可按日期或训练器历史筛选，多选复制、删除，导出 CSV（可合并）/ SGF。</li>
+    <li><b>Word 分析报告</b>：一键生成完整文档，包含本局速览、双方准确率、好手率、平均损失、估算等级分（800~3300 的 3000 分制）、棋风画像、阶段走势、关键时刻、逐手评级表、双方建议、评估方法与胜率走势图。</li>
+    <li><b>持久化</b>：当前棋局与分析结果自动保存，重启后接着看；界面跟随全局语言与深浅主题，设置窗只保留复盘需要的项。</li>
+    <li>原来的<b>背诵 / 回顾复盘</b>仍在：一个练记忆，一个把棋读透，两者互不替代。</li>
   </ul>
   <ul class="en">
-    <li><b>Move-by-move analysis</b>: both sides or one side, 0.2–100 s per move, a start move, and “continue” that only fills the moves with no result yet.</li>
-    <li><b>Chart and range slider</b>: bars or curve, the last 12 moves by default; drag either end for the range, drag the middle to pan (about 5–225 moves). It follows the newest move until you drag it.</li>
-    <li><b>Mistake grading</b>: seven bands by win-rate loss (good / fair / inaccuracy / mistake / blunder / severe / losing), marked on the board and the chart.</li>
-    <li><b>History and export</b>: reopen, filter, merge into CSV / TSV / JSON, and generate a Word report.</li>
-    <li>The original <b>recite / replay</b> review is still there: one trains memory, the other reads the game.</li>
+    <li><b>Move-by-move analysis</b>: both sides or one side, 0.2–100 s per move, an optional start move to skip openings; “Continue” only fills moves with no result and never recomputes the rest.</li>
+    <li><b>Board and review bar</b>: every stone shows its move number and win rate / eval; separate switches for move numbers, stone labels and win-rate / eval display. The bottom bar has first, ±5, previous / next, last, new game, plus whole-board rotate, flip and shift.</li>
+    <li><b>Chart and range slider</b>: bars or curve in violet / blue; it follows the newest 12 moves by default. Drag either end for the range, drag the middle to pan (about 5–225 moves); it follows the newest move until you drag it. The chart can be detached into its own window.</li>
+    <li><b>Mistake grading</b>: seven bands by the win rate given away versus the engine's best move (good / fair / inaccuracy / mistake / blunder / severe / losing), colouring the stone, bar and text together.</li>
+    <li><b>History and batch</b>: newly imported entries go to the top, so the list reads newest to oldest. Import txt / tsv / csv / json / sgf, paste straight into the code box (including Win+V clipboard-panel picks), filter by date or trainer history, multi-select, copy, delete, and export CSV (merged when several are selected) / SGF.</li>
+    <li><b>Word report</b>: one click produces a full document — game summary, accuracy, good-move rate, average loss, estimated rating (800–3300 on a 3000-point scale), style profile, phase trend, key moments, move-by-move table, advice for both sides, method notes and a win-rate chart.</li>
+    <li><b>Persistence</b>: the current game and its analysis are saved automatically and restored on restart; the UI follows the global language and theme, and the review settings window only keeps what review needs.</li>
+    <li>The original <b>recite / replay</b> review is still there: one trains memory, the other reads the game. Neither replaces the other.</li>
   </ul>
-  <p><a class="btnline" href="ui-4.52.html"><span class="zh">看 4.52 桌面界面大图 →</span><span class="en">See the 4.52 desktop interface →</span></a></p>
+  <p><a class="btnline" href="ui-4.52.html#review"><span class="zh">详细了解复盘分析 →</span><span class="en">Learn more about Review and analyze →</span></a></p>
 </section>
 
 <!-- ================================================================ 07 -->
@@ -888,7 +895,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   <p class="zh">Meter Gomoku 由个人开发与维护，界面与引擎调用层均为自研；棋力引擎与权重来自开源项目 Rapfi（作者 dhbloo，GitHub 账号现显示为 dotb1ue；项目主页见下方「Rapfi · 引擎源码」）。如果你发现界面或引擎调用上的问题，欢迎在项目仓库提 issue。</p>
   <p class="en">Meter Gomoku is an independently built and maintained desktop app; the UI and the engine-calling layer are original, while the engine and weights come from the open-source Rapfi project (author dhbloo, whose GitHub account now appears as dotb1ue; the project page is linked below as “Rapfi · engine source”). Bug reports are welcome in the project repository.</p>
   <div class="cta" style="margin-top:18px">
-    <a class="btnline primary" data-dl-mirror href="https://ghproxy.net/https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe" download target="_blank" rel="noopener"><span class="zh">下载最新版本 <span data-dl-tag></span></span><span class="en">Download latest <span data-dl-tag></span></span></a>
+    <a class="btnline primary" data-dl-mirror href="https://gh-proxy.com/https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe" download target="_blank" rel="noopener"><span class="zh">下载最新版本 <span data-dl-tag></span></span><span class="en">Download latest <span data-dl-tag></span></span></a>
     <a class="btnline" href="https://github.com/xiaoxu4452/Meter-Gomoku/releases" target="_blank" rel="noopener">GitHub Releases</a>
     <a class="btnline" href="https://github.com/dhbloo/rapfi" target="_blank" rel="noopener"><span class="zh">Rapfi · 引擎源码</span><span class="en">Rapfi · engine source</span></a>
     <a class="btnline" href="#top"><span class="zh">回到顶部</span><span class="en">Back to top</span></a>
@@ -897,12 +904,12 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 
 <footer class="foot">
   <div class="foot-links">
-    <a data-dl-mirror href="https://ghproxy.net/https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe" download target="_blank" rel="noopener"><span class="zh">下载安装包 <span data-dl-tag></span></span><span class="en">Download installer <span data-dl-tag></span></span></a>
+    <a data-dl-mirror href="https://gh-proxy.com/https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe" download target="_blank" rel="noopener"><span class="zh">下载安装包 <span data-dl-tag></span></span><span class="en">Download installer <span data-dl-tag></span></span></a>
     <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases" target="_blank" rel="noopener">GitHub Releases</a>
     <a href="https://github.com/xiaoxu4452/Meter-Gomoku" target="_blank" rel="noopener"><span class="zh">本项目 · 源代码</span><span class="en">Source repository</span></a>
   </div>
-  <span class="zh">Meter Gomoku · 最后更新 2026-12-05</span>
-  <span class="en">Meter Gomoku · updated 2026-12-05</span>
+  <span class="zh">Meter Gomoku · 最后更新 2026-12-06</span>
+  <span class="en">Meter Gomoku · updated 2026-12-06</span>
 </footer>
 
 </main>
@@ -1007,7 +1014,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
      signature/hash side-file is never mistaken for the build. */
   var DL_ASSET = 'MeterGomoku-Setup.exe';
   var DL_ASSET_LC = DL_ASSET.toLowerCase();
-  var DL_MIRROR = 'https://ghproxy.net/';
+  var DL_MIRROR = 'https://gh-proxy.com/';
   var DL_REPO = 'https://api.github.com/repos/xiaoxu4452/Meter-Gomoku/releases';
   var DL_UNGH = 'https://ungh.cc/repos/xiaoxu4452/Meter-Gomoku/releases';
   var DL_KEY = 'mg.latest.release.v5';

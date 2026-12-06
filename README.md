@@ -5,7 +5,7 @@ Meter Gomoku（五子棋 AI 训练器）的静态官网与使用说明，包含�
 
 ```
 index.html            主站（单文件，中英切换、浅色/深色主题）
-ui-4.52.html          4.52 桌面界面展示（复盘分析 / 控制栏 / 图表滑块 / 设置）
+ui-4.52.html          4.52 桌面界面展示 + 复盘分析详细说明（布局 / 控制 / 图表 / 历史批量 / 报告 / 快捷键 / FAQ）
 preview/app-*.html    界面冻结页：主界面 / 复盘分析 / 设置，中英 × 浅深共四份
 preview/calc-4.52.css 冻结页共用的 4.52 样式（旧页仍用 preview/calc.css）
 preview/app.css       软件本体样式（旧版）
