@@ -27,31 +27,34 @@ read-only and run nothing. There is one file per language and theme, and the sit
 
 On load the page resolves the download target itself, so a new release needs no page edit:
 
-1. **newest tag by time** — it reads the `api.github.com` release list and sorts by `published_at`
-   (not GitHub's `/latest`, which follows `created_at`), taking the first published release that
-   actually carries an installer;
-2. **version from the tag** — the tag wins; only when it is not numeric does the version in the
+1. **two sources** — it asks `api.github.com` (`releases?per_page=10`) first, then `ungh.cc`, a
+   CORS-enabled mirror of the same GitHub data with no key and no 60-per-hour-per-IP limit;
+2. **newest tag by time** — sorted by `published_at` here (not GitHub's `/latest`, which follows
+   `created_at`); drafts never count, and a prerelease only counts when no stable release exists;
+3. **version from the tag** — the tag wins; only when it is not numeric does the version in the
    release title take over (older releases were tagged `4.50` while titled 4.51);
-3. **the file that release published** — the `.exe` whose name contains `setup`, bound through its
-   own `browser_download_url`.
+4. **the file that release published** — ranked, not filtered: installer `.exe`, then any `.exe`,
+   then an archive (`.7z/.zip/.rar/.tar.gz/…`), then anything else with a download URL. Signature and
+   hash side files (`.sig/.sha256/.txt`) are never mistaken for the build.
 
-So **the file name is free**: `MeterGomoku-Setup-4.53.exe` or `Meter.Gomoku_Setup.4.516.exe` are both
-recognised, and the button shows the matching `v4.523` / `38.9 MB`. The lookup repeats after ten
-minutes or when the tab is brought back to the front.
+So **the file name and type are free**: `MeterGomoku-Setup-4.53.exe` or `meter-gomoku-4.523.7z` are
+both followed, and the button shows the matching `v4.523` / `38.9 MB` (size from the real file). The
+lookup repeats after ten minutes, when the tab is brought back to the front, and every fifteen minutes.
 
-The initial `href` in the markup is a **version-free** address, kept as the API-unreachable fallback:
+Four fallback layers:
 
-```
-https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
-```
+| Layer | Source | Fails when |
+|---|---|---|
+| 1 | `api.github.com` | blocked or rate-limited (403) |
+| 2 | `ungh.cc` | rarely reachable issues |
+| 3 | `localStorage` (7 days, applied before any request) | first visit / another device / after 7 days |
+| 4 | the version-free href in the markup | only when the asset is not the constant name |
 
-It cannot go stale when a release is published (GitHub resolves `latest` itself). Its only condition is
-that the asset is named `MeterGomoku-Setup.exe`; with a versioned name only, visitors whose API works
-still get the file, while a visitor whose API is blocked falls back to this address — hence keeping
-both names, or just the constant one.
-
-The resolved answer is cached in `localStorage` for seven days and applied before the request is made,
-so a returning visitor still gets a direct file link when the API has since become unreachable.
+Layer 4 is
+`https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`, which never
+goes stale; it needs the asset to be called `MeterGomoku-Setup.exe`. With a different name the first two
+layers still resolve it — a 404 needs both sources down, no cache, and a non-constant name at once. For
+that case the note under the buttons links to the release page, which always works.
 
 `tools/publish-release.ps1` publishes under the constant name and verifies the result:
 

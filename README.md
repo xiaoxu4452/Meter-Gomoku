@@ -23,31 +23,36 @@ assets/calc-og.png    1200×630 社交分享缩略图
 
 ## 发布新版本：下载链接不用改
 
-页面加载时会按这个顺序解析下载地址，全程不需要改页面：
+页面加载时会自己解析下载地址，全程不需要改页面：
 
-1. **按时间找最新 tag** —— 读 `api.github.com` 的 releases 列表，**按 `published_at` 排序**（不用
-   GitHub 的 `/latest`，它按 `created_at`），取第一个有安装包的已发布版本；
-2. **版本号取 tag** —— tag 不是数字时才退回发行标题里的版本号（老版本有过 tag 4.50 / 标题 4.51 的情况）；
-3. **取这一版实际发布的文件** —— 该 release 里 `.exe` 且名字含 `setup` 的资产，它的真实
-   `browser_download_url` 直接写进按钮。
+1. **两个数据源** —— 先问 `api.github.com`（`releases?per_page=10`），失败或被限流就问
+   `ungh.cc`（同一份 GitHub 数据的 CORS 镜像，无需 key、没有 60 次/小时/IP 的限制）；
+2. **按发布时间找最新 tag** —— 自己按 `published_at` 排序（不用 GitHub 的 `/latest`，它按
+   `created_at`）；草稿永远跳过，**预发布（prerelease）只在没有正式版时才算**；
+3. **版本号取 tag** —— tag 不是数字时才退回发行标题里的版本号（老版本有过 tag 4.50 / 标题 4.51）；
+4. **取这一版实际发布的主文件** —— 该 release 里按优先级挑：安装包 `.exe` → 其它 `.exe` →
+   压缩包（`.7z/.zip/.rar/.tar.gz/…`）→ 其它可下载文件；`.sig/.sha256/.txt` 这类绝不会被当成主文件。
+   挑中的资产的真实下载地址直接写进按钮。
 
-所以**文件名随便叫**：`MeterGomoku-Setup-4.53.exe`、`Meter.Gomoku_Setup.4.516.exe` 都能被认出来，
-按钮上也会显示对应的 `v4.523` / `38.9 MB`。页面停留超过 10 分钟或切回标签页时会重查一次。
+所以**文件名、扩展名随便变**：`MeterGomoku-Setup-4.53.exe`、`meter-gomoku-4.523.7z` 都能跟到，
+按钮上也会显示对应的 `v4.523` / `38.9 MB`（体积按实际文件算）。页面停留超过 10 分钟、
+切回标签页、或每 15 分钟自动重查。
 
-HTML 里的初始 `href` 是**不带版本号**的静态地址，作为 API 打不开时的兜底：
+**兜底共四层**：
 
-```
-https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe
-```
+| 层 | 来源 | 失效场景 |
+|---|---|---|
+| 1 | `api.github.com` | 被墙 / 限流（403） |
+| 2 | `ungh.cc` | 极少数情况下也不通 |
+| 3 | `localStorage` 缓存（7 天，**先应用再请求**） | 首次访问 / 换设备 / 超 7 天 |
+| 4 | HTML 里的无版本静态地址 | 仅当资产不叫固定名 |
 
-这条地址永远不会因为发新版而失效（GitHub 自己解析 latest）。它唯一的条件是资产叫
-`MeterGomoku-Setup.exe`；如果你只传了带版本的名字，走 API 的访客照样能下到，只有 API 也不通的
-访客会落到这条固定地址 —— 所以推荐**两个名字各传一份**，或者干脆用固定名。
+第四层是 `https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest/download/MeterGomoku-Setup.exe`，
+永不过期；它只需要资产叫 `MeterGomoku-Setup.exe`。若该名不存在，前两层仍能正常解析 ——
+只有"两层都不通 + 无缓存 + 资产非固定名"同时发生才会落到一个 404，这种情况下页面上的
+「直接打开 release 页面」链接永远有效。
 
-解析结果会存进 `localStorage`（7 天过期），下次打开先按缓存绑好链接，再去请求 API：
-即使这次 API 被墙，回访者仍能直接点下载，而不是落到兜底页。
-
-发布用 `tools/publish-release.ps1`（按固定名上传 + 发布后自检）：
+发布用 `tools/publish-release.ps1`（固定名上传 + 发布后自检）：
 
 ```powershell
 # 发布

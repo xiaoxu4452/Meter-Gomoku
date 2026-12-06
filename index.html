@@ -458,8 +458,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     </button>
   </div>
 
-  <p class="dlnote zh">主按钮<b>直连 GitHub 官方 release 地址</b>下载 <b data-dl-name>MeterGomoku-Setup.exe</b>（<span data-dl-size>38.9 MB</span>）：地址固定指向「最新一版」，发布新版后无需改页面；若所在网络打不开 GitHub，可改用上方蓝奏云镜像。两个来源是同一个安装包。</p>
-  <p class="dlnote en">The primary button downloads <b data-dl-name>MeterGomoku-Setup.exe</b> (<span data-dl-size>38.9 MB</span>) <b>directly from the official GitHub release</b>. The link always resolves to the newest release, so publishing a new version needs no page edit; if GitHub is unreachable from your network, use the Lanzou mirror above. Both serve the same installer.</p>
+  <p class="dlnote zh">主按钮自动指向<b>最新一版</b>：页面按发布时间读最新 tag，再取那一版实际发布的主文件（安装包 <b data-dl-name>MeterGomoku-Setup.exe</b>，<span data-dl-size>38.9 MB</span>）—— 换名字、换版本、只发压缩包都能跟上，发布新版不用改页面。万一按钮打不开，<a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest" target="_blank" rel="noopener">直接打开 release 页面</a> 或改用上方蓝奏云镜像。</p>
+  <p class="dlnote en">The primary button follows the <b>newest release</b>: the page reads the latest tag by publish time, then binds to the main file that release actually shipped (<b data-dl-name>MeterGomoku-Setup.exe</b>, <span data-dl-size>38.9 MB</span>) — renamed, renumbered or archive-only, it keeps up, and publishing needs no page edit. If the button ever fails, <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases/latest" target="_blank" rel="noopener">open the release page</a> or use the Lanzou mirror above.</p>
 
   <div class="meta">
     <span class="chip gray">Setup · <span data-dl-size>38.9 MB</span></span>
@@ -992,25 +992,29 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     else done();
   };
 
-  /* ---------- download link: follows the newest release, whatever it is called ---------- */
-  /* Resolution order, and why it is in this order:
-       1. api.github.com -> newest published release (published_at, not created_at),
-          its tag, its Setup .exe and that file's own URL. Any file name works.
-       2. the markup's href - version-free, so it cannot go stale:
-          releases/latest/download/MeterGomoku-Setup.exe
-       3. nothing else: JS never throws the link away, so a blocked API degrades to
-          the static link instead of a 404.
-     The hrefs therefore start version-free and are REPLACED by the exact asset once
-     the API answers; a cached answer is applied before the request so a returning
-     visitor gets a direct file even if the API has meanwhile become unreachable. */
+  /* ---------- download link: the newest build, whatever file it is ---------- */
+  /* Layers, strongest first:
+       1. api.github.com      richest answer (names, sizes, upload times)
+       2. ungh.cc             CORS-enabled mirror of the same release data; no key
+                              and no 60-per-hour-per-IP limit, so it carries the
+                              lookup when api.github.com is blocked or throttled
+       3. the remembered answer (localStorage, 7 days) - applied before any request
+       4. the href in the markup: releases/latest/download/MeterGomoku-Setup.exe,
+                              version-free, so it can never go stale
+     Asset types are ranked rather than filtered: setup .exe, then any .exe, then
+     an archive (.7z/.zip/.rar/...), then anything else with a download URL. A
+     release that ships only a .7z therefore still gets a working button, and a
+     signature/hash side-file is never mistaken for the build. */
   var DL_ASSET = 'MeterGomoku-Setup.exe';
   var DL_ASSET_LC = DL_ASSET.toLowerCase();
   var DL_MIRROR = 'https://ghproxy.net/';
   var DL_REPO = 'https://api.github.com/repos/xiaoxu4452/Meter-Gomoku/releases';
-  var DL_LIST = DL_REPO + '?per_page=10';
-  var DL_KEY = 'mg.latest.release.v4';
-  var DL_TTL = 10 * 60 * 1000;      /* re-ask after 10 min ... */
-  var DL_GC = 7 * 24 * 60 * 60 * 1000; /* ... and forget an answer older than 7 days */
+  var DL_UNGH = 'https://ungh.cc/repos/xiaoxu4452/Meter-Gomoku/releases';
+  var DL_KEY = 'mg.latest.release.v5';
+  var DL_TTL = 10 * 60 * 1000;         /* re-ask after 10 min ... */
+  var DL_GC = 7 * 24 * 60 * 60 * 1000; /* ... forget an answer older than 7 days */
+  var DL_NOTBUILD = /\.(sig|asc|sha1|sha256|sha512|md5|txt|json|ya?ml|md|url)$/i;
+  var DL_ARCHIVE = /\.(7z|zip|rar|tar|tgz|tar\.gz|tar\.xz|xz|bz2)$/i;
   var dlTags = [].slice.call(document.querySelectorAll('[data-dl-tag]'));
   var dlNames = [].slice.call(document.querySelectorAll('[data-dl-name]'));
   var dlSizes = [].slice.call(document.querySelectorAll('[data-dl-size]'));
@@ -1052,34 +1056,39 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     } catch (e) {}
   }
 
-  /* Installer only: a case-insensitive .exe whose name contains "setup".
-     The constant name wins; otherwise several re-uploads → newest updated_at,
-     then the largest file. */
+  /* 0 installer, 1 other .exe, 2 archive, 3 anything else, 99 not a build. */
+  function dlScore(name) {
+    var n = String(name || '');
+    if (!n || DL_NOTBUILD.test(n)) return 99;
+    if (/\.exe$/i.test(n)) return /setup|install/i.test(n) ? 0 : 1;
+    if (DL_ARCHIVE.test(n)) return 2;
+    return 3;
+  }
   function dlPickAsset(assets) {
-    if (!assets || !assets.length) return null;
-    var setups = assets.filter(function (a) {
-      return a && typeof a.name === 'string' && /\.exe$/i.test(a.name) &&
-        /setup/i.test(a.name) && a.browser_download_url;
-    });
-    if (!setups.length) return null;
-    for (var i = 0; i < setups.length; i++) {
-      if (setups[i].name.toLowerCase() === DL_ASSET_LC) return setups[i];
+    var list = (assets || []).filter(function (a) { return a && a.url && a.name; });
+    if (!list.length) return null;
+    var min = 99;
+    list.forEach(function (a) { var s = dlScore(a.name); if (s < min) min = s; });
+    if (min === 99) return null;
+    var pool = list.filter(function (a) { return dlScore(a.name) === min; });
+    /* the constant name is the one the static fallback expects - prefer it */
+    for (var i = 0; i < pool.length; i++) {
+      if (pool[i].name.toLowerCase() === DL_ASSET_LC) return pool[i];
     }
-    setups.sort(function (a, b) {
-      var ta = Date.parse(a.updated_at || a.created_at || 0) || 0;
-      var tb = Date.parse(b.updated_at || b.created_at || 0) || 0;
+    pool.sort(function (a, b) {
+      var ta = a.updated || 0, tb = b.updated || 0;
       if (tb !== ta) return tb - ta;
       return (b.size || 0) - (a.size || 0);
     });
-    return setups[0];
+    return pool[0];
   }
 
-  /* Display version: tag_name first, but the repo reuses tags — release
-     "Meter Gomoku 4.51" is tagged 4.50 — so a newer number in the release
-     title wins. Never derive it from the file name. */
+  /* Display version: the tag first, but the repo reuses tags - "Meter Gomoku 4.51"
+     is tagged 4.50 - so a newer number in the release title wins. Never derived
+     from the file name. */
   function dlVerOf(rel) {
-    var tagV = String((rel && rel.tag_name) || '').replace(/^v/i, '').trim();
-    var m = String((rel && rel.name) || '').match(/(\d+(?:\.\d+){1,3})/);
+    var tagV = String((rel && rel.tag) || '').replace(/^v/i, '').trim();
+    var m = String((rel && rel.title) || '').match(/(\d+(?:\.\d+){1,3})/);
     var nameV = m ? m[1] : '';
     if (/^\d+(?:\.\d+){1,3}$/.test(tagV) && nameV) {
       var a = tagV.split('.').map(Number), b = nameV.split('.').map(Number);
@@ -1094,69 +1103,103 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     if (/^\d+(?:\.\d+){1,3}$/.test(nameV)) return nameV;
     return '';
   }
-  function dlInfoOf(rel) {
-    var asset = dlPickAsset(rel && rel.assets);
-    if (!asset) return null;
-    return { tag: dlVerOf(rel), name: asset.name, size: asset.size, url: asset.browser_download_url };
-  }
 
-  /* GitHub's /releases/latest follows created_at; the list is sorted here by
-     published_at instead, and the latest endpoint is merged in as a candidate. */
-  function dlPickRelease(rels) {
-    var seen = {}, pub = [];
-    rels.forEach(function (r) {
-      if (!r || r.draft) return;
-      var key = r.id || r.tag_name;
-      if (key && seen[key]) return;
-      if (key) seen[key] = 1;
-      var t = Date.parse(r.published_at || r.created_at || 0) || 0;
-      pub.push({ rel: r, t: t });
+  /* Both sources are normalised to {tag, title, draft, pre, pub, assets[]}. */
+  function dlNormGh(rels) {
+    return (rels || []).map(function (r) {
+      return {
+        tag: r.tag_name, title: r.name, draft: !!r.draft, pre: !!r.prerelease,
+        pub: Date.parse(r.published_at || r.created_at || 0) || 0,
+        assets: (r.assets || []).map(function (a) {
+          return {
+            name: a.name, size: a.size || 0,
+            updated: Date.parse(a.updated_at || a.created_at || 0) || 0,
+            url: a.browser_download_url
+          };
+        })
+      };
     });
-    pub.sort(function (a, b) { return b.t - a.t; });
-    for (var i = 0; i < pub.length; i++) {
-      var info = dlInfoOf(pub[i].rel);
-      if (info) return info;
+  }
+  function dlNormUngh(rels) {
+    return (rels || []).map(function (r) {
+      return {
+        tag: r.tag, title: r.name, draft: !!r.draft, pre: !!r.prerelease,
+        pub: Date.parse(r.publishedAt || r.createdAt || 0) || 0,
+        assets: (r.assets || []).map(function (a) {
+          var u = a.downloadUrl || '';
+          var nm = u ? decodeURIComponent(u.split('?')[0].split('/').pop()) : '';
+          return {
+            name: nm, size: a.size || 0,
+            updated: Date.parse(a.updatedAt || a.createdAt || 0) || 0,
+            url: u
+          };
+        })
+      };
+    });
+  }
+  var DL_SOURCES = [
+    { url: DL_REPO + '?per_page=10', norm: dlNormGh },
+    { url: DL_UNGH, norm: dlNormUngh }
+  ];
+
+  /* Newest published release with a usable file; a prerelease only counts when
+     there is nothing else, and drafts never do. */
+  function dlPickRelease(rels) {
+    var seen = {}, list = [];
+    rels.forEach(function (r) {
+      if (!r || r.draft || !r.assets || !r.assets.length) return;
+      var key = (r.tag || '') + '|' + (r.title || '');
+      if (seen[key]) return;
+      seen[key] = 1;
+      list.push(r);
+    });
+    var stable = list.filter(function (r) { return !r.pre; });
+    var order = (stable.length ? stable : list).sort(function (a, b) { return b.pub - a.pub; });
+    for (var i = 0; i < order.length; i++) {
+      var a = dlPickAsset(order[i].assets);
+      if (a) return { tag: dlVerOf(order[i]), name: a.name, size: a.size, url: a.url };
     }
     return null;
   }
 
   /* A remembered answer is applied straight away, so a returning visitor keeps a
-     direct file link even when this visit cannot reach the API at all. */
+     direct file link even when this visit cannot reach either source. */
   var dlHit = dlCached();
   var dlKnown = dlRead();
   if (dlKnown) dlApply(dlKnown);
 
   function dlRefresh() {
     if (!window.fetch) return;
-    var dlCtrl = window.AbortController ? new AbortController() : null;
-    var dlTimer = setTimeout(function () { if (dlCtrl) dlCtrl.abort(); }, 8000);
-    var opt = {
-      headers: { 'Accept': 'application/vnd.github+json' },
-      cache: 'no-store',
-      credentials: 'omit',
-      signal: dlCtrl ? dlCtrl.signal : undefined
-    };
-    /* One request only: the list is sorted by published_at here anyway, so the
-       /latest endpoint (which follows created_at) adds nothing but quota use.
-       Unauthenticated api.github.com allows 60 calls an hour per IP. */
-    fetch(DL_LIST, opt).then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (list) {
-        var info = dlPickRelease(list && list.length !== undefined ? list : []);
-        if (!info) throw new Error('no setup asset');
-        dlStore(info);
-        dlApply(info);
-      }).catch(function () {
-        /* API blocked, rate-limited or asset-less: keep the last known-good link. */
-      }).then(function () {
-        clearTimeout(dlTimer);
-      });
+    function trySource(i) {
+      if (i >= DL_SOURCES.length) return;
+      var src = DL_SOURCES[i];
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
+      fetch(src.url, {
+        headers: { 'Accept': 'application/vnd.github+json' },
+        cache: 'no-store',
+        credentials: 'omit',
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (raw) {
+          var arr = raw ? (raw.releases || raw) : null;   /* ungh wraps the array */
+          if (!arr || arr.length === undefined) throw new Error('bad payload');
+          var info = dlPickRelease(src.norm(arr));
+          if (!info) throw new Error('no file in the newest releases');
+          clearTimeout(timer);
+          dlStore(info);
+          dlApply(info);
+        }).catch(function () {
+          clearTimeout(timer);
+          trySource(i + 1);       /* blocked, throttled or empty: next source */
+        });
+    }
+    trySource(0);
   }
 
   if (!dlHit) dlRefresh();
   /* A release can be published while the page stays open: re-check on return, and
-     once in a while for a tab left in the foreground. Two requests per 15 min keeps
-     well clear of the unauthenticated rate limit while still tracking a new tag. */
+     once in a while for a tab left in the foreground. */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && !dlCached()) dlRefresh();
   });
