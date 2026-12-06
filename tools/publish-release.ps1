@@ -64,17 +64,19 @@ function Get-LatestAsset {
   if (-not $rels) { return $null }
   foreach ($r in $rels) {
     if ($r.draft) { continue }
-    $setup = $null
+    # Same ranking the page uses: constant name, then any .exe, then an archive.
+    $best = $null
     foreach ($a in $r.assets) {
-      if ($a.name -match '(?i)setup.*\.exe$' -and $a.browser_download_url) {
-        if ($a.name -eq $AssetName) { $setup = $a; break }
-        if (-not $setup) { $setup = $a }
-      }
+      if (-not $a.browser_download_url) { continue }
+      if ($a.name -notmatch '(?i)\.(exe|7z|zip|rar|tar|tgz)$') { continue }
+      if ($a.name -eq $AssetName) { $best = $a; break }
+      if (-not $best) { $best = $a }
+      elseif ($a.name -match '(?i)\.exe$' -and $best.name -notmatch '(?i)\.exe$') { $best = $a }
     }
-    if ($setup) {
+    if ($best) {
       return [pscustomobject]@{
-        Tag = $r.tag_name; Title = $r.name; Name = $setup.name
-        Size = [int64]$setup.size; Url = $setup.browser_download_url
+        Tag = $r.tag_name; Title = $r.name; Name = $best.name
+        Size = [int64]$best.size; Url = $best.browser_download_url
       }
     }
   }
@@ -99,7 +101,7 @@ function Show-Status {
       Write-Host '             Re-upload it under the constant name to keep the plain link working.'
     }
   } else {
-    Write-Host 'latest     : no published release with a setup .exe'
+    Write-Host 'latest     : no published release with an .exe or archive'
   }
   Write-Host ("releases   : https://github.com/{0}/releases" -f $Repo)
   Write-Host ''
