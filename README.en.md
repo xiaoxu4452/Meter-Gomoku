@@ -4,6 +4,13 @@ Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. I
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
 
+The current desktop release is **4.55**: the YixinDB game database follows Rapfi-YixinBoard end to
+end — opening a book attaches it to the main search engine and follows the book's rule, Chinese paths
+use an ASCII mirror, and saves rotate `_bak1` / `_bak2`. Book text is centred on the crossing with no
+extra dots, and percentages/marks are enlarged for readability. Balance points now use the official
+fixed node budgets (1M for one point / 2.5M for a pair) and the `|score| ≤ 50` window, with an explicit
+notice when the position has no balanced point.
+
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)
 ui-4.52.html          4.52 desktop interface + detailed review guide (layout / controls / chart / history / report / shortcuts / FAQ)
@@ -87,7 +94,7 @@ only — no play, review, vision or Link.
 
 ```
 calc/index.html   UI (board above the dashboard in portrait, two columns in landscape)
-calc/guide.html   the full manual (bilingual, with a left-hand contents list built from the sections)
+calc/guide.html   the full manual (bilingual, covers the game database, annotation shortcuts and official balance search)
 calc/app.js       board drawing, search scheduling, settings, ZH/EN switching
 calc/worker.js    engine bridge + asset preloading progress
 calc/sw.js        COOP/COEP injection, shell and engine caches, mirror fallback
