@@ -274,7 +274,6 @@ figure.shot{margin:20px 0 8px; border:1px solid var(--line); border-radius:12px;
 .shot-bar i:nth-child(1){background:#ff5f57}.shot-bar i:nth-child(2){background:#febc2e}.shot-bar i:nth-child(3){background:#28c840}
 .shot-bar span{font-size:11.5px; color:var(--mute); font-family:var(--mono); margin-left:6px}
 .shot-box{position:relative; width:100%; overflow:hidden; background:var(--shot-bg); box-shadow:inset 0 0 0 1px var(--line-2)}
-.shot-box img{display:block; width:100%; height:auto}
 .shot-box iframe{position:absolute; top:0; left:0; border:0; background:var(--paper); transform-origin:0 0; pointer-events:none;
   user-select:none; -webkit-user-select:none}
 figcaption{font-size:12.8px; color:var(--sub); padding:10px 2px 0; line-height:1.7}
@@ -539,8 +538,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">棋盘下方工具栏</span><span class="ft-sub">Board toolbar</span></div>
-        <p class="ft-desc zh">分析计算 · 上一步 / 下一步 · 重新开始 · AI 落一子 · 保存局面 · 旋转 / 翻转 / 平移 · AI 执子。所有按键固定单行，窗口最多缩到「棋盘列 = 这一整行」再留一条细缝。</p>
-        <p class="ft-desc en">Analyse · step ← → · reset · AI move · save · rotate / flip / shift · AI side. The keys never wrap, and the window stops shrinking once the board column equals that single row plus a thin margin.</p>
+        <p class="ft-desc zh">分析计算 · 上一步 / 下一步 · 重新开始 · AI 落一子 · 保存局面 · 旋转 / 翻转 / 平移 · AI 执子。所有按键固定单行，窗口最多缩到「棋盘列 = 这一整行」，再小就停住。</p>
+        <p class="ft-desc en">Analyse · step ← → · reset · AI move · save · rotate / flip / shift · AI side. The keys never wrap, and the window stops shrinking once the board column equals that single row.</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">对局设置卡</span><span class="ft-sub">Match card</span></div>
@@ -918,8 +917,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">按键固定单行 · 最小宽度 = 整行按键</span><span class="ft-sub">One-row keys, floor = key row</span></div>
-        <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。</p>
-        <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same.</p>
+        <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。窗口变窄时侧栏卡片收到 80%，变宽自动恢复原宽。</p>
+        <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same. Side cards shrink to 80% in a narrow window and return to full width when it grows.</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">源码注释英文化</span><span class="ft-sub">English-only sources</span></div>
@@ -930,12 +929,15 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   </table>
 
   <figure class="shot">
-    <div class="shot-bar"><i></i><i></i><i></i><span>Meter Gomoku — minimum width</span></div>
-    <div class="shot-box"><img src="assets/min-width.png" alt="Meter Gomoku at its minimum window width: the board column is exactly as wide as the key row, with a thin margin on both sides"></div>
+    <div class="shot-bar"><i></i><i></i><i></i><span>Meter Gomoku</span></div>
+    <div class="shot-box" data-w="1440" data-h="900">
+      <iframe data-zh="preview/app-main-zh" data-en="preview/app-main-en"
+              scrolling="no" tabindex="-1" aria-hidden="true" title="Meter Gomoku main window"></iframe>
+    </div>
   </figure>
   <figcaption>
-    <span class="zh"><b>图 2</b> 缩到最小时的样子：棋盘列与下方整行按键等宽，两侧只剩一条细缝，没有任何裁切。</span>
-    <span class="en"><b>Fig. 2</b> At the minimum width the board column matches the key row exactly, leaving only a thin margin — nothing is clipped.</span>
+    <span class="zh"><b>图 2</b> 主界面（HTML 渲染，跟随站点深浅色与中英文切换）：棋盘下方所有按键固定一行，窗口最多缩到棋盘列与这一行等宽。</span>
+    <span class="en"><b>Fig. 2</b> Main window, live HTML that follows the site theme and language: the keys below the board stay on one row, and the window shrinks only until the board column matches that row.</span>
   </figcaption>
 
   <div class="note zh"><b>升级提示</b>：正在运行的旧实例不会自动换用新资源，请完全退出（托盘图标也退出）再启动；安装包里已包含新版 ui.pak 与两个 exe。</div>
