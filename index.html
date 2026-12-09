@@ -431,7 +431,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <a class="nav" href="#s11"><span class="n">10</span><span class="zh">设置与主题</span><span class="en">Settings</span></a>
     <a class="nav" href="#s12"><span class="n">11</span><span class="zh">常见问题</span><span class="en">FAQ</span></a>
     <a class="nav" href="#s13"><span class="n">12</span><span class="zh">Meter Web</span><span class="en">Meter Web</span></a>
-    <a class="nav" href="#s14"><span class="n">13</span><span class="zh">4.56 更新</span><span class="en">What's new</span></a>
+    <a class="nav" href="#s14"><span class="n">13</span><span class="zh">4.56 更新</span><span class="en">4.56</span></a>
+    <a class="nav" href="#s15"><span class="n">14</span><span class="zh">4.57 更新</span><span class="en">What's new</span></a>
   </nav>
 </aside>
 
@@ -944,6 +945,47 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   <div class="note en"><b>Upgrading</b>: a running instance keeps the old resources, so quit it completely (tray icon included) before starting the new build; the installer already carries the new ui.pak and both executables.</div>
 </section>
 
+<!-- ================================================================ 14 -->
+<section class="sheet" id="s15">
+  <h2><span class="num">14</span><span class="zh">4.57 更新</span><span class="en">What&rsquo;s new in 4.57</span></h2>
+  <p class="zh">4.57 只做三件事：把拖动窗口时的卡顿清掉、删掉界面上所有装饰性动画、把「最小宽度」从估算改成实测——最窄的窗口下，最后一个按键也不会再被窗口边缘切掉。</p>
+  <p class="en">4.57 does three things: it removes the stutter while the window is dragged, deletes the decorative animation, and turns the minimum width from an estimate into a measurement — at the smallest window the last key is no longer cut by the window edge.</p>
+
+  <table class="ftable">
+    <caption class="sr-only">
+      <span class="zh">4.57 主要变化</span><span class="en">Main changes in 4.57</span>
+    </caption>
+    <tbody>
+      <tr><td><div class="ft-cell"><span class="ft-no">01</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">拖动窗口不再卡顿</span><span class="ft-sub">Frame-coalesced layout</span></div>
+        <p class="ft-desc zh">布局改成「一帧只跑一次、先测量后写入」：主题色缓存到换配色为止，鼠标扫棋盘与引擎实时信息合并成一次重绘。此前四个 resize 监听加一个观察器，拖动时每帧要跑好几遍完整重排。同一页面实测：30 次缩放的主线程耗时 61 → 31 ms，120 次悬停 70 → 12 次重绘，40 次棋盘布局 6 → 3 ms。</p>
+        <p class="ft-desc en">Layout now runs once per frame, measuring before the first style write: theme colours are cached until the palette changes, and hovering plus live engine info collapse into a single repaint. Before, four resize listeners plus an observer ran several full relayouts per dragged frame. On the same page: 30 resizes 61 → 31 ms, 120 hover moves 70 → 12 repaints, 40 board layouts 6 → 3 ms.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">02</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">装饰动画全部移除</span><span class="ft-sub">No decorative motion</span></div>
+        <p class="ft-desc zh">思考中的候选点不再做正弦「呼吸」，改成固定透明度画一次；胜率曲线直接画终值，不再用 340 ms 缓动「渐变」过去。驱动它们的逐帧重绘循环与从未使用的关键帧一并删除——引擎思考期间棋盘完全静止，只有结果出来时曲线一次性更新。</p>
+        <p class="ft-desc en">The thinking markers no longer pulse with a sine wave; they are painted once at a fixed opacity. The evaluation curve draws its final values instead of morphing for 340 ms. The per-frame repaint loop and the unused keyframes are gone — the board is completely still while the engine searches, and the curve updates once when a result lands.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">最小宽度 = 整行按键（实测兜底）</span><span class="ft-sub">Measured floor</span></div>
+        <p class="ft-desc zh">窗口下限取整行按键的<b>实测</b>宽度再加 2 px。若这一行已经伸出客户区，就直接用它的实测右边缘当作需要值，而不是拿「侧栏 + 间隙 + 按键」去估算——差的那几像素正是以前切掉「AI 执子」的原因。下限只会变大到刚好包住这一行，不会来回跳。</p>
+        <p class="ft-desc en">The floor is the <b>measured</b> width of the whole key row plus 2 px. If the row already sticks out of the client area, its measured right edge is used directly instead of estimating &ldquo;dock + gaps + keys&rdquo; — those few missing pixels are exactly what used to clip the last button. The floor only grows until it covers the row; it does not jump around.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">CSS 到像素的换算稳定下来</span><span class="ft-sub">Stable CSS &rarr; device mapping</span></div>
+        <p class="ft-desc zh">下限换算以<b>窗口 DPI</b> 为基准（同一显示器恒定）。页面上报的 <code>devicePixelRatio</code> 只在更大时生效（WebView 布局更细的情况），且上限 1.5 倍，单次异常上报不会改变最小宽度。原先「收到消息时现场用 clientWidth ÷ innerWidth 估算」的做法已删除：它会和拖动抢时序，同一个窗口能测出 1.79～2.00 四个比例，下限因此偶尔偏小。</p>
+        <p class="ft-desc en">The floor is converted with the <b>window DPI</b>, constant for a monitor. The page&rsquo;s <code>devicePixelRatio</code> only overrides it when larger (a finer WebView layout) and is capped at 1.5&times;, so one odd report cannot move the minimum. Deriving the ratio from <code>clientWidth &divide; innerWidth</code> at message time was removed: it raced the drag and produced four different ratios (1.79–2.00) for one and the same window, which is why the floor was occasionally too small.</p>
+      </div></div></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note zh"><b>手感上的差别</b>：拖动边缘时棋盘不再一顿一顿地「追」窗口，也不会像慢动作一样一点点缩小；窗口最小宽度按你当前这台机器的 DPI 算，换一台缩放不同的显示器也仍然贴住整行按键。</div>
+  <div class="note en"><b>How it feels</b>: the board no longer chases the window in steps while you drag, and no longer shrinks in slow motion. The floor is computed for the DPI of the machine you are on, so a different monitor scale still stops exactly at the key row.</div>
+
+  <div class="note zh"><b>升级提示</b>：正在运行的旧实例不会自动换用新资源，请完全退出（托盘图标也退出）再启动；安装包与便携包内都已包含 4.57 的两个 exe 与新版 ui.pak。</div>
+  <div class="note en"><b>Upgrading</b>: a running instance keeps the old resources, so quit it completely (tray icon included) before starting the new build; both the installer and the portable archive carry the 4.57 executables and the new ui.pak.</div>
+</section>
+
 <!-- ================================================================ footer -->
 <section class="sheet" id="about">
   <h2><span class="num">—</span><span class="zh">关于</span><span class="en">About</span></h2>
@@ -963,8 +1005,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <a href="https://github.com/xiaoxu4452/Meter-Gomoku/releases" target="_blank" rel="noopener">GitHub Releases</a>
     <a href="https://github.com/xiaoxu4452/Meter-Gomoku" target="_blank" rel="noopener"><span class="zh">本项目 · 源代码</span><span class="en">Source repository</span></a>
   </div>
-  <span class="zh">Meter Gomoku · 最后更新 2026-12-06</span>
-  <span class="en">Meter Gomoku · updated 2026-12-06</span>
+  <span class="zh">Meter Gomoku · 最后更新 2026-12-09</span>
+  <span class="en">Meter Gomoku · updated 2026-12-09</span>
 </footer>
 
 </main>

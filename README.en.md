@@ -4,10 +4,11 @@ Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. I
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
 
-The current desktop release is **4.56**: the standalone review app opens again (the build injects the
-UI decryption key and verifies it before publishing), and the footer keys stay on one row while the
-window can only shrink until the board column equals that row plus a 16 px margin - nothing gets
-clipped, at any DPI.
+The current desktop release is **4.57**: dragging the window no longer stutters (layout runs once per
+frame, measuring before writing, with cached theme colours), the decorative motion is gone (static
+thinking markers, the curve draws straight to its final values), and the minimum width is now the
+measured key row plus 2 px with an overflow backstop - the last key is never clipped. The CSS-to-device
+conversion is back on the window DPI, with the page's devicePixelRatio only taking over when larger.
 
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)
