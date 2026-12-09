@@ -274,6 +274,7 @@ figure.shot{margin:20px 0 8px; border:1px solid var(--line); border-radius:12px;
 .shot-bar i:nth-child(1){background:#ff5f57}.shot-bar i:nth-child(2){background:#febc2e}.shot-bar i:nth-child(3){background:#28c840}
 .shot-bar span{font-size:11.5px; color:var(--mute); font-family:var(--mono); margin-left:6px}
 .shot-box{position:relative; width:100%; overflow:hidden; background:var(--shot-bg); box-shadow:inset 0 0 0 1px var(--line-2)}
+.shot-box img{display:block; width:100%; height:auto}
 .shot-box iframe{position:absolute; top:0; left:0; border:0; background:var(--paper); transform-origin:0 0; pointer-events:none;
   user-select:none; -webkit-user-select:none}
 figcaption{font-size:12.8px; color:var(--sub); padding:10px 2px 0; line-height:1.7}
@@ -431,6 +432,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <a class="nav" href="#s11"><span class="n">10</span><span class="zh">设置与主题</span><span class="en">Settings</span></a>
     <a class="nav" href="#s12"><span class="n">11</span><span class="zh">常见问题</span><span class="en">FAQ</span></a>
     <a class="nav" href="#s13"><span class="n">12</span><span class="zh">Meter Web</span><span class="en">Meter Web</span></a>
+    <a class="nav" href="#s14"><span class="n">13</span><span class="zh">4.56 更新</span><span class="en">What's new</span></a>
   </nav>
 </aside>
 
@@ -537,8 +539,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">棋盘下方工具栏</span><span class="ft-sub">Board toolbar</span></div>
-        <p class="ft-desc zh">分析计算 · 上一步 / 下一步 · 重新开始 · AI 落一子 · 保存局面 · 旋转 / 翻转 / 平移 · AI 执子。</p>
-        <p class="ft-desc en">Analyse · step ← → · reset · AI move · save · rotate / flip / shift · AI side.</p>
+        <p class="ft-desc zh">分析计算 · 上一步 / 下一步 · 重新开始 · AI 落一子 · 保存局面 · 旋转 / 翻转 / 平移 · AI 执子。所有按键固定单行，窗口最多缩到「棋盘列 = 这一整行」再留一条细缝。</p>
+        <p class="ft-desc en">Analyse · step ← → · reset · AI move · save · rotate / flip / shift · AI side. The keys never wrap, and the window stops shrinking once the board column equals that single row plus a thin margin.</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">对局设置卡</span><span class="ft-sub">Match card</span></div>
@@ -749,12 +751,14 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <li>点<b>识别</b>，等待结果。识别参数（5 个阈值）在面板里可调，拖动即时生效并自动保存。</li>
     <li>核对棋盘上的棋子，确认后<b>加载到练习</b>：局面直接进入摆盘模式，可以继续分析或对弈。</li>
     <li><b>VC 模式</b>允许黑白子数不统一（残局、摆拍题常见），加载后自动跑一次 VCF/VCT。</li>
+    <li><b>按手数回放</b>：识别会读棋子上的手数，导入后按真实落子顺序重放整盘；旧棋盘没标手数时自动退回黑白交替合成，不会卡住。</li>
   </ol>
   <ol class="en">
     <li><b>Upload</b> or <b>capture</b>, then <b>crop</b> to the board only. Tighter crops recognise more reliably.</li>
     <li>Press <b>Recognise</b>. The five thresholds in the panel are live and auto-saved.</li>
     <li>Check the stones, then <b>load into practice</b> — the position lands in Compose mode, ready to analyse or continue.</li>
     <li><b>VC mode</b> accepts uneven stone counts (common in puzzles) and runs a VCF/VCT pass after loading.</li>
+    <li><b>Replay by move number</b>: stones carry their numbers, so the position is rebuilt in the real order of play; boards without numbers fall back to alternating colours.</li>
   </ol>
   <div class="note zh"><b>识别不准怎么办</b>：先裁剪、再调阈值；棋盘有透视变形时先把它转正；深色主题的棋盘建议把「棋子对比度」阈值调低一档。</div>
   <div class="note en"><b>If recognition is off</b>: crop first, then tune thresholds; straighten a skewed board; for dark boards lower the stone-contrast threshold by one step.</div>
@@ -889,6 +893,53 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 
   <div class="note zh"><b>第一次打开会慢一点</b>：引擎与权重大约 41 MB，首次会下载并缓存到本机（走国内可用的加速通路），之后打开几乎瞬时。桌面上也能用，但它本来就是按手机的竖屏比例设计的。</div>
   <div class="note en"><b>The first visit takes a moment</b>: the engine and weights are about 41 MB, downloaded once and cached locally (through whichever mirror answers first). After that it opens almost instantly. It works on desktop too, but it was designed for a phone in portrait.</div>
+</section>
+
+<!-- ================================================================ 13 -->
+<section class="sheet" id="s14">
+  <h2><span class="num">13</span><span class="zh">4.56 更新</span><span class="en">What&rsquo;s new in 4.56</span></h2>
+  <p class="zh">4.56 是一次维护版，但改动集中在三处最容易被忽略的地方：识别链路开始读「手数」、窗口最小宽度被钉死在整行按键上、独立复盘程序恢复可启动。</p>
+  <p class="en">4.56 is a maintenance release, but the changes sit in three places that used to bite: the vision pipeline now reads move numbers, the window floor is pinned to the key row, and the standalone review app opens again.</p>
+
+  <table class="ftable">
+    <caption class="sr-only">
+      <span class="zh">4.56 主要变化</span><span class="en">Main changes in 4.56</span>
+    </caption>
+    <tbody>
+      <tr><td><div class="ft-cell"><span class="ft-no">01</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">手数识别与按序回放</span><span class="ft-sub">Move numbers &amp; replay</span></div>
+        <p class="ft-desc zh">视觉引擎现在会为每颗棋子输出手数与置信度，识图结果按手数排序后逐手重放，等于还原真实对局顺序；只有当棋盘没标手数或序号不完整时，才退回「黑白交替」的合成顺序。识图窗与连线窗共用这条链路。</p>
+        <p class="ft-desc en">The vision engine now returns a move number and confidence for every stone, so a recognised board replays in the real order of play; only boards without numbers (or with gaps) fall back to alternating colours. Vision and Link share the same pipeline.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">02</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">复盘程序恢复启动</span><span class="ft-sub">Review app opens again</span></div>
+        <p class="ft-desc zh">独立复盘程序此前会显示「界面资源缺失」——不是杀软删文件，而是构建时漏注入 UI 解密密钥。现在两个构建脚本都在编译前注入、链接后校验 exe 里确实含密钥，再恢复头文件占位符，缺一步直接构建失败。</p>
+        <p class="ft-desc en">The standalone review app used to show &ldquo;UI resources missing&rdquo;. The file was there; the build simply forgot to inject the UI decryption key. Both build scripts now inject before compiling, verify the key is inside the linked exe, and only then restore the header placeholder — a missing step fails the build.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">按键固定单行 · 最小宽度 = 整行按键</span><span class="ft-sub">One-row keys, floor = key row</span></div>
+        <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。</p>
+        <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">源码注释英文化</span><span class="ft-sub">English-only sources</span></div>
+        <p class="ft-desc zh">开源仓库里的 <code>ui/</code> 与 <code>vision/</code> 已清掉全部中文注释，方便非中文贡献者阅读；界面文案、日志文案仍是中文，不影响使用。</p>
+        <p class="ft-desc en"><code>ui/</code> and <code>vision/</code> in the public repository no longer carry Chinese comments, so contributors who do not read Chinese can follow the code. All UI text and log messages stay Chinese.</p>
+      </div></div></td></tr>
+    </tbody>
+  </table>
+
+  <figure class="shot">
+    <div class="shot-bar"><i></i><i></i><i></i><span>Meter Gomoku — minimum width</span></div>
+    <div class="shot-box"><img src="assets/min-width.png" alt="Meter Gomoku at its minimum window width: the board column is exactly as wide as the key row, with a thin margin on both sides"></div>
+  </figure>
+  <figcaption>
+    <span class="zh"><b>图 2</b> 缩到最小时的样子：棋盘列与下方整行按键等宽，两侧只剩一条细缝，没有任何裁切。</span>
+    <span class="en"><b>Fig. 2</b> At the minimum width the board column matches the key row exactly, leaving only a thin margin — nothing is clipped.</span>
+  </figcaption>
+
+  <div class="note zh"><b>升级提示</b>：正在运行的旧实例不会自动换用新资源，请完全退出（托盘图标也退出）再启动；安装包里已包含新版 ui.pak 与两个 exe。</div>
+  <div class="note en"><b>Upgrading</b>: a running instance keeps the old resources, so quit it completely (tray icon included) before starting the new build; the installer already carries the new ui.pak and both executables.</div>
 </section>
 
 <!-- ================================================================ footer -->
