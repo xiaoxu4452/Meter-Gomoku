@@ -917,8 +917,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">按键固定单行 · 最小宽度 = 整行按键</span><span class="ft-sub">One-row keys, floor = key row</span></div>
-        <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。窗口变窄时侧栏卡片收到 80%，变宽自动恢复原宽。</p>
-        <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same. Side cards shrink to 80% in a narrow window and return to full width when it grows.</p>
+        <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。窗口变窄时两侧面板先收到 80%，再窄才合并到一侧——判据是「按键行是否已经贴到面板」，不是固定宽度，所以不会被过早折叠。</p>
+        <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same. In a narrower window both side panels shrink to 80% first and only merge into one column when the key row would otherwise touch them — the trigger is measured, not a fixed width, so the panels never collapse too early.</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">源码注释英文化</span><span class="ft-sub">English-only sources</span></div>
