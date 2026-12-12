@@ -624,8 +624,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     </div>
   </figure>
   <figcaption>
-    <span class="zh"><b>图 2</b> 分析中：全盘候选点按危险度铺成圆环，右侧路线列表按评分、深度、胜率、坐标串排列；仪表盘为深度 16 / 237 万节点 / 6.1 s。</span>
-    <span class="en"><b>Fig. 2</b> Analysis: defence-scan rings across the board, routes ranked by score, depth, win rate and coordinate string; dashboard reads depth 16 / 2.37 M nodes / 6.1 s.</span>
+    <span class="zh"><b>图 2</b> 分析中：候选范围内的每个空点铺成一格（上＝对手下这里的胜率、下＝评分），右侧路线列表按威胁从高到低排列；仪表盘为深度 16 / 238 万节点 / 6.1 s。</span>
+    <span class="en"><b>Fig. 2</b> Analysis: every empty point in the candidate range gets a tile (the opponent&rsquo;s win rate if they play there on top, score below), routes ranked by threat on the right; dashboard reads depth 16 / 2.38 M nodes / 6.1 s.</span>
   </figcaption>
 
   <table class="tbl">
@@ -634,7 +634,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <tr><td><b class="zh">分析计算</b><b class="en">Analyse</b></td>
       <td><span class="zh">对当前局面持续深算，把「分析点数」个候选按名次画在棋盘上（圈内是名次与评分）。再点一次＝停止分析，标记保留。</span><span class="en">Keeps deepening the position and draws the top-N candidates ranked on the board (rank and score inside the circle). Click again to stop; markers stay.</span></td></tr>
     <tr><td><b class="zh">扫描防守</b><b class="en">Defence scan</b></td>
-      <td><span class="zh">用引擎原生 <code>YXSEARCHDEFEND</code>：假设对手先下，对全盘每个点给出「对手下这里有多危险」，按五档危险度铺成圆环。找急所、找唯一防点非常直观。</span><span class="en">Native <code>YXSEARCHDEFEND</code>: for every point it reports how dangerous it would be if the opponent played there, drawn as five tiers of rings. Ideal for finding urgent defensive points.</span></td></tr>
+      <td><span class="zh">用引擎原生 <code>YXSEARCHDEFEND</code>：假设对手先下，对候选范围内的每个空点给出「对手下这里有多危险」，每点一格（上＝胜率、下＝评分），越绿越危险。找急所、找唯一防点非常直观。</span><span class="en">Native <code>YXSEARCHDEFEND</code>: for every empty point in the candidate range it reports the opponent&rsquo;s win rate if they played there, one tile per point (rate on top, score below) — greener means more dangerous. Ideal for finding urgent defensive points.</span></td></tr>
     <tr><td><b class="zh">平衡点</b><b class="en">Balance points</b></td>
       <td><span class="zh">官方成对平衡搜索（<code>YXBALANCETWO</code>），给出 1～6 个黑方或白方都不吃亏的开局点；空盘固定 3 个（第一手天元）。判「平」的门槛是 |评分| ≤ 50。</span><span class="en">Official paired balance search (<code>YXBALANCETWO</code>) returning 1–6 opening points neither side can object to; three on an empty board (first move at centre). "Balanced" means |score| ≤ 50.</span></td></tr>
     <tr><td><b class="zh">前瞻 / VCF / VCT</b><b class="en">Look-ahead / VCF / VCT</b></td>
@@ -920,11 +920,6 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
         <div class="ft-head"><span class="ft-title zh">按键固定单行 · 最小宽度 = 整行按键</span><span class="ft-sub">One-row keys, floor = key row</span></div>
         <p class="ft-desc zh">棋盘下方所有按键永远一行，不再出现某个键被挤到第二行。窗口缩到底时，棋盘列宽恰好等于整行按键宽度再加 16 px 余量，棋盘、坐标与按键都不会被窗口边缘裁掉。换算用的是页面实测的「物理像素 ÷ CSS 像素」比例，而不是系统 DPI，所以 100% / 125% / 150% 缩放下表现一致。窗口变窄时两侧面板先收到 80%，再窄才合并到一侧——判据是「按键行是否已经贴到面板」，不是固定宽度，所以不会被过早折叠。</p>
         <p class="ft-desc en">Every key below the board stays on one row — no orphan button on a second line. At the minimum size the board column equals that row plus a 16 px margin, so the board, its labels and the keys are never clipped. The conversion uses the page&rsquo;s measured device-per-CSS ratio rather than the system DPI, so 100% / 125% / 150% all behave the same. In a narrower window both side panels shrink to 80% first and only merge into one column when the key row would otherwise touch them — the trigger is measured, not a fixed width, so the panels never collapse too early.</p>
-      </div></div></td></tr>
-      <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
-        <div class="ft-head"><span class="ft-title zh">源码注释英文化</span><span class="ft-sub">English-only sources</span></div>
-        <p class="ft-desc zh">开源仓库里的 <code>ui/</code> 与 <code>vision/</code> 已清掉全部中文注释，方便非中文贡献者阅读；界面文案、日志文案仍是中文，不影响使用。</p>
-        <p class="ft-desc en"><code>ui/</code> and <code>vision/</code> in the public repository no longer carry Chinese comments, so contributors who do not read Chinese can follow the code. All UI text and log messages stay Chinese.</p>
       </div></div></td></tr>
     </tbody>
   </table>

@@ -9,7 +9,7 @@
 
   --accent:#2f86d6; --accent-ink:#ffffff;
   --guide:#3aa0e8;
-  /* 卡片列与棋盘之间：滑动条两侧留白（两侧都 = --dock-gap，再 = 4px 的滚动条宽度） */
+  
   --dock-gap:.15rem;
   --dock-sb:4px;
 
@@ -36,8 +36,7 @@
 }
 
 *{box-sizing:border-box}
-/* 2026-11-01（用户）：软件里所有标题/标签不再能被鼠标选中或复制（拖选、双击选词都没了）；
-   只有真正用来输入/粘贴的地方（输入框、文本域、状态文本、局面代码）保留文本选择。 */
+
 body{-webkit-user-select:none; user-select:none}
 input, textarea, select, [contenteditable="true"],
 #lkStatus, #visInput, #visCode, #codeText, .copyable{-webkit-user-select:text; user-select:text}
@@ -142,7 +141,7 @@ button[hidden]{display:none !important}
 #ab_body .ab-tb .ab-n{white-space:normal; width:27%; overflow-wrap:anywhere}
 #ab_body .ab-tb .ab-d{white-space:normal; overflow-wrap:anywhere}
 #ab_body .ab-tb .ab-l{white-space:normal; width:22%; text-align:left; overflow-wrap:anywhere}
-/* 关于 → 快捷键：整张表用天蓝色描边和字色 */
+
 #ab_body .ab-tb.ab-keys{width:100%; border:1px solid #3fb3f0; border-radius:8px; overflow:hidden; margin:.25rem 0 .45rem}
 #ab_body .ab-tb.ab-keys td{border-bottom:1px solid rgba(63,179,240,.35); color:#3fb3f0}
 #ab_body .ab-tb.ab-keys tr:nth-child(odd) td{background:rgba(63,179,240,.07)}
@@ -164,38 +163,47 @@ button[hidden]{display:none !important}
 #hdr .brand>span:first-child{font-weight:700; font-size:15px; letter-spacing:.02em}
 .hdr-actions{margin-left:auto; display:flex; gap:4px}
 
+#hdr .db-name-tag{
+  margin-left:12px; min-width:0; max-width:34vw; overflow:hidden;
+  text-overflow:ellipsis; white-space:nowrap;
+  font-size:11px; line-height:1; color:var(--sub);
+  padding:3px 8px; border:1px solid var(--border); border-radius:10px;
+  background:rgba(90,150,220,.08); user-select:none;
+}
+#hdr .db-name-tag[hidden]{display:none !important}
+
 /* app shell: board column + right dock */
-/* 2026-11-01（用户）：卡片列与棋盘之间的滑动条要更细，且滑动条两侧（离卡片 / 离棋盘）留白
-   更小并保持一致 —— 两侧都用 --dock-gap，改一处即可同时生效。 */
+
 #stage{flex:1 1 auto; display:flex; gap:var(--dock-gap); padding:.4rem; min-height:0; overflow:hidden}
 /* docks */
-/* 2026-11-01（用户）：滑动条两侧留白必须**一样**且更细。
-   注意滚动条是**压在 padding 上**的：padding-right 只有超过滚动条宽度，卡片与滚动条之间才
-   真的有缝（实测 padding=4px 时 卡片→条 = 0px、条→棋盘 = 4px，看着就是偏一边）。
-   所以 padding = 目标间距 + 滚动条宽度；scrollbar-gutter:stable 让「有没有滚动条」不改变几何。 */
+
 .dock{
   display:flex; flex-direction:column; gap:.7rem;
   overflow-y:auto; overflow-x:hidden; scrollbar-gutter:stable;
-  /* scrollbar-gutter 已经把滚动条位置单独预留出来了，这里只留「目标间距」本身 */
+  
   padding-right:var(--dock-gap); min-height:0;
 }
-/* 细滚动条（4px）：默认 8px 在卡片列旁边太抢眼 */
+
 .dock::-webkit-scrollbar{width:var(--dock-sb)}
 .dock::-webkit-scrollbar-thumb{border-radius:2px}
 
 .dock:not(.has){flex:0 0 0; width:0; min-width:0; padding:0; overflow:hidden}
 /* fixed px width: maximising the window must not grow the cards (font size / board scale only) */
 .dock.has{flex:0 0 var(--dock-w,272px); width:var(--dock-w,272px); min-width:0; max-width:none}
-/* ★ 2026-10-30（用户：卡片三级宽度）：最窄一档 189px（= 236 × 0.8），
-   主棋盘最小宽度取最窄卡片宽度的 2 倍（189 × 2 = 378px），保证棋盘始终是主角。 */
-#boardCol{flex:1 1 auto; display:flex; flex-direction:column; gap:.25rem; min-width:378px; min-height:0; overflow:hidden; position:relative}
+
+/* The column can never get narrower than its widest non-wrapping child, i.e. the
+   button row. So the board is always at least as wide as the keys below it and the
+   row can never spill outside the board area. (min-content, not max(378px,...):
+   Chromium drops min-content inside max(), which silently disabled the floor.) */
+#boardCol{flex:1 1 auto; display:flex; flex-direction:column; gap:.25rem;
+          min-width:min-content; min-height:0; overflow:hidden; position:relative}
 
 *::-webkit-scrollbar{width:8px; height:8px}
 *::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px}
 *::-webkit-scrollbar-thumb:hover{background:var(--sub)}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-corner{background:transparent}
-/* 复盘器：统一细滚动条，隐藏上下方向小三角按钮 */
+
 body.rva ::-webkit-scrollbar{width:6px; height:6px}
 body.rva ::-webkit-scrollbar-button{display:none !important; width:0 !important; height:0 !important; background:transparent}
 body.rva ::-webkit-scrollbar-track{background:transparent}
@@ -204,32 +212,20 @@ body.rva ::-webkit-scrollbar-thumb:hover{background:var(--sub)}
 body.rva ::-webkit-scrollbar-corner{background:transparent}
 body.rva .bp-datepop::-webkit-scrollbar{width:5px; height:5px}
 
-/* responsive: three card width levels (272 / 236 / 189) */
-@media (max-width:1180px){
-  /* 第二级：与 JS 的 COMPACT_W 对齐；卡片合并到同一侧时用 236px，把横向空间让给棋盘。 */
-  body.compactDock{--dock-w:236px}
-}
-@media (max-width:900px){
-  /* 第三级：窗口更窄时再收一档 —— 当前最窄宽度的 0.8（236 × 0.8 ≈ 189px）。 */
-  body.compactDock{--dock-w:189px}
-}
+
 @media (max-width:860px){
-  /* ★ 2026-11-01（用户：「界面缩小，棋盘/板块间的距离又会变大一点」）：
-     这里原来是 gap:.5rem / padding:.5rem —— 窄窗反而把间距放大到 6.75px，
-     和「滑动条两侧各 2px」的要求正好相反。间距统一由 --dock-gap 决定，不再按宽度改。 */
+  
   #stage{gap:var(--dock-gap); padding:.4rem}
 }
-/* 第三级卡片宽度下把卡片内边距 / 标签列一起收紧，控件不至于挤到换行或溢出 */
-@media (max-width:900px){
+
+@media (max-width:979px){
   body.compactDock .card{padding:.42rem .44rem .48rem}
   body.compactDock .card-h{font-size:.9rem; gap:.34rem}
   body.compactDock .card .row{gap:.36rem}
-  /* ★ 2026-10-31（用户：窄窗下「模式 / AI 执子」标题与按钮之间被拉出大段空白）：
-     .row.head 是 column 方向，这里的 flex-basis 会变成**标题的高度**（4.5rem ≈ 61px），
-     必须只作用于普通横向行；head 行的 label 保持 auto 高度。 */
+  
   body.compactDock .card .row:not(.head)>label{flex:0 0 4.5rem; font-size:.85rem}
   body.compactDock .card .row.head>label{flex:0 0 auto; font-size:.85rem}
-  /* 窄窗里 189px 卡片放不下 2 列「AI 执黑/执白」：把开关与内边距一起收窄，避免截成「AI …」。 */
+  
   body.compactDock #seg_side .tglbtn{gap:.2rem; padding:.3rem .12rem; font-size:.8rem}
   body.compactDock #seg_side .tgl{width:1.5rem; height:.9rem}
   body.compactDock #seg_side .tgl i{width:.68rem; height:.68rem; top:.05rem; left:.06rem}
@@ -243,14 +239,24 @@ body.rva .bp-datepop::-webkit-scrollbar{width:5px; height:5px}
 #boardWrap{
   flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;
   background:var(--card); border:1px solid var(--border); border-radius:var(--r);
-  padding:.2rem; overflow:hidden;
+  padding:.2rem; overflow:hidden; position:relative;
 }
-#board{display:block; border-radius:6px; touch-action:none}
+/* The canvas is absolutely positioned on purpose: an inline-sized canvas feeds its own
+   width back into the column's min-content, so every shrink step re-laid-out the column,
+   the column resized the canvas again, and the board crept smaller one pixel per frame -
+   the "animation" seen while dragging the window edge. Out of flow it still gets an exact
+   size from the wrap box, and the wrap has no intrinsic width to fight over. */
+#board{display:block; position:absolute; left:0; right:0; top:0; bottom:0; margin:auto;
+       border-radius:6px; touch-action:none}
 
+/* max-content keeps the row at its natural width even inside a narrower column, so
+   its measured width is the true one-row width the window floor is derived from. */
 #boardFoot{display:flex; align-items:center; justify-content:center; gap:.2rem .3rem;
-           flex-wrap:wrap; min-width:0; overflow-x:visible}
+           flex-wrap:nowrap; width:max-content; max-width:none; flex:0 0 auto;
+           margin-left:auto; margin-right:auto;
+           min-width:0; overflow-x:visible; position:relative}
 #boardFoot .bf-side{display:flex; align-items:center; gap:.4rem; flex:0 0 auto; min-width:0;
-                    flex-wrap:wrap; justify-content:center}
+                    flex-wrap:nowrap; justify-content:center}
 #boardFoot .bf-l{justify-content:flex-start}
 #boardFoot .bf-r{justify-content:flex-end}
 #boardFoot .btn{padding:.16rem .5rem; font-size:.86rem}
@@ -259,11 +265,11 @@ body.rva .bp-datepop::-webkit-scrollbar{width:5px; height:5px}
 #btn_nums.numOn{color:#3fb3f0; border-color:rgba(63,179,240,.55)}
 #btn_nums.numOff{color:#2f6f9f}
 
-#boardFoot{flex:0 0 auto}
-
+/* Keys never wrap: the host stops the window at this row's width, so there is no
+   second line to fall back to. */
 #boardBtns{
-  display:flex; align-items:center; justify-content:center; gap:.42rem; flex-wrap:wrap;
-  flex:0 1 auto; min-width:0;
+  display:flex; align-items:center; justify-content:center; gap:.42rem; flex-wrap:nowrap;
+  flex:0 0 auto; min-width:0;
 }
 #boardBtns[hidden]{display:none}
 
@@ -322,7 +328,11 @@ body.rv :is(#hdr,#dockL,#dockR){display:none}
 #aiSidePop .ai-grp{
   display:inline-flex; align-items:center; gap:.45rem; padding:.24rem .5rem;
   border:1px dashed var(--border); border-radius:.55rem;
+  max-width:100%; flex-wrap:wrap; justify-content:center; min-width:0;
 }
+
+#boardFoot > #shiftPop .sp-btns,
+#boardFoot > #mirrorPop .sp-btns{flex-wrap:wrap; justify-content:center; max-width:100%; min-width:0}
 #aiSidePop .ai-turn{font-size:.82rem; color:var(--sub); white-space:nowrap}
 #aiSidePop .ainum{position:relative; width:4.8rem; display:flex; min-width:0}
 #aiSidePop .ainum input{width:100%; padding-right:1.15rem}
@@ -330,68 +340,51 @@ body.rv :is(#hdr,#dockL,#dockR){display:none}
 #setPop .btn.on{color:var(--accent); border-color:var(--accent)}
 #aiSidePop .tglbtn .tgl-txt{font-size:.84rem}
 
-/* ★ 2026-11-01（用户）：AI 执子 / 局面平移 / 翻转 三个弹窗改为**按钮行内**的一块：
-   不再另起一行占高度 ⇒ 打开时棋盘尺寸完全不变；打开期间行内其它按键隐藏，
-   横向空间让给弹窗；整体高度压到原来的 ~0.8（平移/翻转的标题挪到左边一行）。 */
+
+/* 复盘器思路：弹窗悬浮在按钮行上方，不占用行内宽度、不隐藏任何按钮。
+   只能做纯透明度淡入：spIn 的 transform 会覆盖 translateX(-50%)，让弹窗
+   开场偏右、结束瞬间跳回中线（用户看到的“从右向左抖动”）。 */
+@keyframes popFade{from{opacity:0}to{opacity:1}}
 #boardFoot > #aiSidePop,
 #boardFoot > #shiftPop,
 #boardFoot > #mirrorPop{
-  margin:0; width:auto; max-width:none; flex:0 1 auto; min-width:0;
-  padding:0 .45rem; gap:.4rem; border-radius:10px;
-  /* ★ 2026-11-01（用户）：平移弹窗比 AI 弹窗矮一截，方向键几乎顶满、圆角被盖住。
-     三个弹窗统一最小高度，内部按键高度钉在 1.64rem，上下各留 ~1px 余量，高度完全一致。
-     ★ 2026-11-01 二次：用户要求与行内「三个移动方式」的虚线框（.bgroup = .18rem 内边距
-     + 1.6px 虚线框）等高 —— 由 syncFootPops() 直接写成与 footer 行高同一个像素值，
-     这里的 rem 值只是 JS 未生效时的兜底。 */
-  align-items:center; min-height:2.2rem;
+  position:absolute; left:50%; bottom:calc(100% + .3rem); transform:translateX(-50%);
+  z-index:25; margin:0; width:max-content; max-width:min(94%, 44rem);
+  padding:.3rem .5rem; gap:.42rem; border-radius:10px;
+  background:var(--card); border:1px solid var(--border);
+  box-shadow:0 8px 22px rgba(0,0,0,.22);
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  white-space:nowrap; animation:popFade .16s linear;
 }
 #boardFoot > #shiftPop,
 #boardFoot > #mirrorPop{flex-direction:row; align-items:center; gap:.45rem}
-/* 高度必须 ≤ 按钮行自身高度，否则行会被撑高、棋盘被挤小（实测 41 vs 30 ⇒ 棋盘 -10px） */
-#boardFoot > #aiSidePop .ai-grp{padding:0 .34rem; gap:.32rem}
-#boardFoot > #aiSidePop .ai-turn{font-size:.78rem}
+
+#boardFoot > #aiSidePop .ai-grp{padding:.1rem .35rem; gap:.32rem}
+#boardFoot > #aiSidePop .ai-turn{font-size:.8rem}
 #boardFoot > #aiSidePop .ainum{width:4.2rem}
 #boardFoot > #aiSidePop .tglbtn{padding:.06rem .3rem}
-/* AI 执子开关：尺寸对齐设置窗「窗口功能卡片展示」的小型开关（.sp-tgl .sw 1.55 x .88rem） */
+
 #boardFoot > #aiSidePop .tgl{width:1.55rem; height:.88rem; border-radius:999px}
 #boardFoot > #aiSidePop .tgl i{width:.64rem; height:.64rem; top:.08rem; left:.1rem}
 #boardFoot > #aiSidePop .tglbtn.on .tgl i{left:.73rem}
-/* 思考时间输入框：整数型数字框原本 .28rem 内边距 + .92rem 字号，实测 27.2px —— 比弹窗
-   还高，把整块撑起来。压到 ~20px，与左右按键同一视觉高度。 */
+
 #boardFoot > #aiSidePop .ainum input{
   padding:.14rem .4rem; font-size:.86rem; line-height:1.15;
 }
-/* 弹窗内按键统一高度（.ico 的简写 padding 优先级更高，这里只钉高度与垂直居中） */
+
 #boardFoot > #aiSidePop .btn,
 #boardFoot > #shiftPop .btn,
 #boardFoot > #mirrorPop .btn{
-  height:1.64rem; display:inline-flex; align-items:center; justify-content:center;
+  height:1.7rem; display:inline-flex; align-items:center; justify-content:center;
 }
 #boardFoot > #aiSidePop .btn.ico,
 #boardFoot > #shiftPop .btn.ico,
-#boardFoot > #mirrorPop .btn.ico{padding:0 .42rem}
+#boardFoot > #mirrorPop .btn.ico{padding:.1rem .48rem}
 #boardFoot > #shiftPop .sp-btns .btn,
 #boardFoot > #mirrorPop .sp-btns .btn,
 #boardFoot > #shiftPop .sp-ttl,
 #boardFoot > #mirrorPop .sp-ttl{white-space:nowrap}
 
-/* 弹窗打开时：除触发它的那个键，行内其它按键暂时消失（把横向空间让给弹窗） */
-#boardFoot.pop-ai .bf-l,
-#boardFoot.pop-ai #boardBtns{display:none !important}
-#boardFoot.pop-shift .bf-l,
-#boardFoot.pop-shift #boardBtns > :not(.lay-group),
-#boardFoot.pop-shift .lay-group > :not(#btn_shift),
-#boardFoot.pop-mirror .bf-l,
-#boardFoot.pop-mirror #boardBtns > :not(.lay-group),
-#boardFoot.pop-mirror .lay-group > :not(#btn_mirror){display:none !important}
-
-/* 窄窗：底部按键平均折成上下两行（折点由 JS 量宽后插入 .bf-brk 决定） */
-#boardFoot.bf-two{row-gap:.28rem}
-#boardFoot.bf-two > .bf-l,
-#boardFoot.bf-two > .bf-r,
-#boardFoot.bf-two > #boardBtns{display:contents}
-#boardFoot.bf-two > #boardBtns[hidden]{display:none}
-#boardFoot .bf-brk{flex:0 0 100%; width:100%; height:0; margin:0; padding:0; border:0}
 
 .bgroup{display:inline-flex; align-items:center; gap:.25rem;
   padding:.18rem .5rem; border-radius:10px;
@@ -467,7 +460,30 @@ body.rv #boardWrap{padding:0; border:0; background:transparent}
   padding:.3rem .6rem; border-radius:8px; font-size:.9rem;
   background:var(--missbox-bg); color:var(--missbox-ink); border:1px solid var(--missbox-bd);
 }
-#codeRow{margin-top:.5rem !important; padding-top:.5rem; border-top:1px dashed var(--border)}
+
+/* 4.56: sky-blue dashed frame, title + Mark keys on the RIGHT side. */
+#dbRow{margin-top:.42rem !important; margin-bottom:.1rem !important;
+  display:grid !important; grid-template-columns:minmax(0,1fr) auto;
+  align-items:center; column-gap:.42rem; row-gap:.3rem; flex-wrap:nowrap;
+  border:1.5px dashed rgba(63,179,240,.72); border-radius:.55rem;
+  padding:.34rem .42rem; box-sizing:border-box}
+#dbRow .db-grid{order:0}
+#dbRow .db-side{flex:0 0 auto; display:flex; flex-direction:column; align-items:stretch;
+  justify-content:center; gap:.22rem; min-width:3.2rem; order:1}
+#dbRow .db-label{flex:0 0 auto; color:var(--sub); font-size:.8rem; font-weight:600; white-space:nowrap}
+
+#dbRow .btn.db-annot{min-width:0; width:100%; min-height:24px; padding:.14rem .22rem;
+  font-size:.7rem; line-height:1.15; white-space:nowrap; border-radius:6px}
+#dbRow .btn.db-annot:disabled{opacity:.45; cursor:not-allowed}
+#dbRow .btn.db-annot.on{background:#3fb3f0 !important; color:#fff !important;
+  border-color:#2b93cc !important; box-shadow:0 0 0 2px rgba(63,179,240,.30)}
+[data-theme="dark"] #dbRow .btn.db-annot.on{background:#2b93cc !important}
+#dbRow .db-grid{min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem}
+#dbRow .btn{min-width:0; width:100%; min-height:24px; padding:.14rem .22rem;
+  font-size:.7rem; line-height:1.15; white-space:normal; overflow-wrap:anywhere;
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  border-radius:6px}
+#codeRow{margin-top:.22rem !important; padding-top:.42rem; border-top:1px dashed var(--border)}
 #codeRow>label{flex:0 0 auto !important}
 #codeRow #inp_code{min-height:3.2em; max-height:12em}
 
@@ -600,8 +616,6 @@ button:disabled{opacity:.45; cursor:default}
 }
 body.dragging .card-h{cursor:grabbing}
 .card-h .ttl{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-
-@keyframes gbCalcPulse{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.3; transform:scale(.72)}}
 
 .card-h .dash{
   flex:0 0 auto; position:relative; width:1.6rem; height:3px; border-radius:999px;
@@ -837,6 +851,8 @@ button.sq2{flex:0 0 auto; padding:.22rem .52rem; font-size:.82rem; border-radius
 .ctx button.danger{color:var(--accent)}
 
 .card[hidden]{display:none}
+/* Trainer default lock: no saved-file or stale-patch path may resurrect the empty card. */
+body.trainerNoHist .card[data-id="hist"]{display:none !important}
 
 .cardbar{position:relative; display:inline-flex; align-items:center; flex:0 0 auto}
 #btn_cards.on{background:var(--chip-on); color:var(--chip-on-ink); border-color:var(--chip-on)}
@@ -871,9 +887,7 @@ button.sq2{flex:0 0 auto; padding:.22rem .52rem; font-size:.82rem; border-radius
 .anbtns .btn:disabled{opacity:.38; cursor:default; border-color:var(--border)}
 .anbtns .btn.on:disabled{opacity:.38}
 
-/* ★ 2026-11-05（用户）：平衡点与点数合成一个分段控件 —— 左半 = 平衡点开关，
-   右半 = 点数循环（1 点 ⇄ 2 点），中间一条竖分隔线（与深度/速度那条线同风格）。
-   它与「清除计算」同处第二行、各占一半，两个键都比原来窄，整行排满不换行。 */
+
 .anbtns .balseg{
   display:inline-flex; align-items:stretch; width:100%; min-width:0; max-width:100%;
   border:1px solid var(--border); border-radius:.4rem; overflow:hidden;
@@ -895,8 +909,7 @@ body.compactDock .anbtns .balseg .segbtn{font-size:.75rem; padding:.34rem .04rem
 body.compactDock .anbtns .balseg .seg-n{flex:0 0 2.25rem}
 body.compactDock .anbtns> .btn{font-size:.78rem; padding:.34rem .08rem}
 
-/* ★ 2026-11-05（用户）：英文平衡点键两行（Balance / Point）—— 字号缩小、行高压进按键高度，
-   不裁切、不挤压右边「2 pt」；中文仍单行「平衡点」。 */
+
 html[lang="en"] #btn_an_bal{
   white-space:pre-line; text-align:center;
   font-size:.7rem; line-height:1.02; padding:.06rem .03rem; letter-spacing:0;
@@ -904,20 +917,18 @@ html[lang="en"] #btn_an_bal{
 html[lang="en"] body.compactDock #btn_an_bal{font-size:.64rem; line-height:1; padding:.03rem .02rem}
 html[lang="en"] .anbtns .balseg .seg-n{font-size:.78rem; letter-spacing:0}
 
-/* 分析路线：几条候选就几行，每行 = 名次 / 深度 / 胜率+评分 / 整条 PV（参考 gomocalc） */
+
 .routes-box{margin:0 0 .42rem; border:1px solid var(--border); border-radius:8px;
   background:var(--card); overflow:hidden}
 .rt-head{display:flex; align-items:center; flex-wrap:wrap; gap:.1rem .3rem; padding:.26rem .42rem;
   border-bottom:1px solid var(--border); background:var(--chip)}
 .rt-ttl{font-size:.82rem; font-weight:700; color:var(--ink)}
-/* 口径说明（评分 = 引擎评估值、深度 = 已完成整轮、胜率 = 该行首手一方视角）只在空态里
-   居中显示；有路线时完全隐藏，框外不再单独占一行，避免把下方布局顶下去。 */
+
 .rt-empty-msg{font-size:.78rem; line-height:1.55; color:var(--sub)}
 .rt-empty-lg{font-size:.68rem; line-height:1.5; color:var(--sub); opacity:.86;
   white-space:normal; word-break:break-word; max-width:24rem}
-/* 滚动条：不要上下箭头，统一成细的标准样式（Chromium 默认按钮已隐藏） */
-/* 空态：占位文案在路线框空白区**居中**（不贴顶）；有结果时该节点被移除，路线从顶部排。
-    min-height 固定，空态与有内容的框高一致，不跳动。 */
+
+
 .rt-empty{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem;
   flex:1 1 auto; min-height:0; padding:.6rem 1rem; text-align:center; color:var(--sub)}
 .rt-list{display:flex; flex-direction:column; height:auto; min-height:13.5rem; max-height:27rem; overflow-y:auto; overflow-x:hidden;
@@ -930,7 +941,7 @@ html[lang="en"] .anbtns .balseg .seg-n{font-size:.78rem; letter-spacing:0}
 .rt-list::-webkit-scrollbar-thumb:hover{background:var(--sub); background-clip:content-box}
 .rt-row{flex:0 0 auto; padding:.14rem 0}
 .rt-row + .rt-row{border-top:1px dashed var(--border); margin-top:.12rem}
-/* 「题目」：名次 / 深度 / 胜率 / 分数，压在这一条路线代码的上方 */
+
 .rt-h{display:flex; align-items:baseline; flex-wrap:wrap; gap:.06rem .42rem;
   margin:0 0 .16rem .05rem; font-family:ui-monospace,Consolas,"Courier New",monospace}
 .rt-i{font-size:.72rem; font-weight:700; color:var(--sub); min-width:.9rem; white-space:nowrap}
@@ -938,7 +949,7 @@ html[lang="en"] .anbtns .balseg .seg-n{font-size:.78rem; letter-spacing:0}
 .rt-w{font-size:.74rem; font-weight:700; color:var(--sub); white-space:nowrap}
 .rt-s{font-size:.76rem; font-weight:700; color:var(--ink); white-space:nowrap}
 .rt-s.neg{color:#a8443f}
-/* 代码行直接复用引擎日志的 .pv-box / .pv-mv，样式完全同款 */
+
 .rt-line.pv-box{margin:0}
 .anlist{
   display:flex; flex-direction:column; gap:.12rem; margin-top:.24rem;
@@ -1025,7 +1036,7 @@ html[lang="en"] .anbtns .balseg .seg-n{font-size:.78rem; letter-spacing:0}
 }
 .cp-themes button.on .cp-th-nm{font-weight:700}
 
-/* 「自定义」在 20 套主题下面；点开后整块内容换成调色板，未点开时不出现色板 */
+
 .cp-custom{
   flex:0 0 auto; width:100%; height:2.1rem; margin-top:.15rem;
   display:flex; align-items:center; justify-content:center;
@@ -1037,9 +1048,46 @@ html[lang="en"] .anbtns .balseg .seg-n{font-size:.78rem; letter-spacing:0}
 }
 .cp-custom:hover{border-color:var(--sub)}
 .cp-custom.on{border-color:var(--accent); color:var(--accent); font-weight:700}
+
+.cp-custbar{
+  display:flex; align-items:stretch; gap:.34rem;
+  padding:.42rem; margin-top:.15rem;
+  border:1px dashed var(--border); border-radius:10px;
+  background:rgba(127,127,127,.035); min-width:0;
+}
+.cp-custbar .cp-custom{
+  flex:0 0 25%; width:25%; height:auto; min-height:2.35rem; margin:0;
+  font-size:.78rem; line-height:1.15; padding:0 .18rem;
+  white-space:normal; text-align:center;
+}
+.cp-hist{flex:1 1 auto; display:flex; gap:.3rem; min-width:0}
+.cp-hist-item{
+  flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:stretch;
+  gap:.12rem; padding:.18rem; border:1px solid var(--border); border-radius:7px;
+  background:var(--card); cursor:pointer; font:inherit;
+}
+.cp-hist-item:hover{border-color:var(--sub)}
+.cp-hist-item .cp-th-sw{height:.95rem; min-height:.95rem; border-radius:4px}
+.cp-hist-nm{
+  font-size:.56rem; line-height:1.1; text-align:center; color:var(--sub);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.cp-hist-item.empty{
+  border-style:dashed; background:transparent; opacity:.55; cursor:default;
+  align-items:center; justify-content:center;
+}
+.cp-hist-item.empty:hover{border-color:var(--border)}
 .cp-custom-view{flex:1 1 auto; min-height:0}
 .cp-cush{display:flex; align-items:center; gap:.5rem; padding-bottom:.45rem}
 .cp-cus-ttl{font-size:.92rem; font-weight:600; color:var(--ink)}
+
+.cp-apply{
+  flex:0 0 auto; margin-left:auto; height:1.7rem; padding:0 .85rem;
+  display:inline-flex; align-items:center; justify-content:center;
+  border:1px solid #3fb3f0; border-radius:9px; background:#3fb3f0; color:#03131f;
+  font:inherit; font-size:.8rem; font-weight:700; cursor:pointer;
+}
+.cp-apply:hover{filter:brightness(1.06)}
 
 .cp-foot{display:flex; align-items:center; gap:.55rem; margin-top:.1rem; min-width:0}
 .cp-foot #cp_reset{flex:0 0 auto; white-space:nowrap; font-size:.78rem; height:1.7rem; padding:0 .55rem}
@@ -1106,7 +1154,7 @@ body.vis :is(#hdr,#dockL,#dockR,#openBar,#swapPop,#boardFoot,#rvBar){display:non
 .vis-view{flex:1 1 auto; display:flex; flex-direction:column; gap:.5rem; min-height:0;
   overflow-y:auto; overflow-x:hidden}
 .vis-imgbar{display:flex; align-items:center; gap:.28rem; flex:0 0 auto; flex-wrap:nowrap; min-width:0}
-/* 2026-11-01（用户）：识图窗变窄时这一行要收紧而不是换行（"下一张 >" 以前会被挤到第二行） */
+
 .vis-imgbar .btn{flex:0 1 auto; min-width:0; padding:.14rem .38rem; white-space:nowrap; overflow:hidden}
 .vis-imgbar .pill{min-width:2.7rem; text-align:center}
 
@@ -1135,9 +1183,7 @@ body.vis :is(#hdr,#dockL,#dockR,#openBar,#swapPop,#boardFoot,#rvBar){display:non
 [data-lang="en"] .vis-acts .btn{font-size:.78rem}
 .vis-acts .btn[hidden]{display:none !important}
 
-/* ★ 2026-10-31（用户：识图窗里的按键都要小一点，和主棋盘下方按键同尺寸）：
-   识图窗沿用 .btn 基础（.42rem/.8rem + .95rem 字号），比 #boardFoot .btn 大一圈。
-   顶栏 / 编辑栏 / 裁剪 / 代码栏统一成 .16rem/.5rem + .86rem，胶囊「0 / 0」同步收小。 */
+
 .vis-imgbar .btn,
 .vis-codebar .btn,
 .vis-del,
@@ -1217,8 +1263,13 @@ body.vis #visDrawer:not([hidden]){
 }
 .vd-head{display:flex; align-items:center; gap:.45rem}
 .vd-head .ttl{font-weight:700; color:var(--ink)}
-.vd-list{flex:1 1 auto; min-height:0; overflow-y:auto; display:grid;
-  grid-template-columns:1fr 1fr; gap:.4rem; align-content:start}
+.vd-list{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; display:grid;
+  grid-template-columns:1fr 1fr; grid-auto-rows:min-content; gap:.4rem; align-content:start;
+  overscroll-behavior:contain; scrollbar-gutter:stable}
+/* ★ 2026-12-10：149 张图会堆成一条条细线 —— 根因是 grid 的隐式行在受限高度里被压扁
+   （行高 auto 参与压缩），于是内容"恰好塞得下"，overflow-y:auto 永远不会出现滚动条。
+   用 grid-auto-rows:min-content 把行钉在内容高度，再给 item 一个下限，双保险。 */
+.vd-item{min-height:5.2rem}
 .vd-item{position:relative; margin:0; padding:0; border:1px solid var(--border);
   border-radius:9px; background:var(--page, var(--card)); cursor:pointer; overflow:hidden}
 .vd-item img{display:block; width:100%; height:4.8rem; object-fit:contain; background:var(--card)}
@@ -1415,7 +1466,7 @@ body.link{overflow:hidden}
   scrollbar-gutter:stable;
   overflow-wrap:anywhere; word-break:break-word;
 }
-/* 固定高度后，文字超出时显示细滚动条（WebView2/Chromium） */
+
 .lk-status::-webkit-scrollbar{width:6px; height:6px}
 .lk-status::-webkit-scrollbar-track{background:transparent; border-radius:3px}
 .lk-status::-webkit-scrollbar-thumb{background:var(--border); border-radius:3px}
@@ -1744,9 +1795,7 @@ body.setwin #colorPop .cp-card{
 }
 body.setwin #colorPop .modal-head{display:none}
 body.setwin #colorPop .cp-body{padding:.55rem .82rem 1rem; overflow:auto; flex:1 1 auto; min-height:0}
-/* 36 swatches (4 x 9) are laid out to fill the little settings window: the grid takes the
-   remaining height and every row shares it, so the keys end up taller than the old 5-row
-   block without leaving a blank half-page underneath. */
+
 body.setwin #cpThemesView{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
 body.setwin #cp_theme_presets{
   flex:1 1 auto; min-height:0; align-content:stretch;
@@ -1755,26 +1804,25 @@ body.setwin #cp_theme_presets{
 body.setwin .cp-themes button{padding:.26rem .26rem .22rem; gap:.2rem}
 body.setwin .cp-th-sw{height:auto; flex:1 1 auto; min-height:1.3rem}
 body.setwin .cp-th-nm{font-size:.66rem}
-/* the custom palette key moved into the page header, right of the 「主题」 title */
+
 body.setwin .sp-color-h .sp-cust-key{
   margin:0 0 0 auto; flex:0 0 auto; width:auto; height:1.66rem;
   padding:0 .82rem; font-size:.76rem; border-radius:8px; border-style:solid;
 }
 body.setwin .cp-themes-view .cp-custom{display:none}
-/* the palette reuses the page header (title switches to 自定义), so its own back row is gone */
+
 body.setwin .cp-custom-view .cp-cush{display:none}
-/* settings embed: the section headers sit on their own tinted bar - the extra hairline under
-   it (the body's top border) reads as a stray line, so drop it here only */
+
 body.setwin .sp-setup .sec-b{border-top:0}
 body.setwin #cp_sv, body.setwin #cp_hue{width:100%; height:auto; display:block}
 
-/* ---- settings: about page（整窗切换，左上角返回键与主题页同款） ---- */
+
 .sp-about{flex:1 1 auto; min-height:0; display:none; flex-direction:column}
 body.sp-abouting .sp-scroll{display:none}
 body.sp-abouting .sp-about{display:flex}
 .spa-body{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
   padding:.7rem .95rem 1.3rem; font-size:.9rem; line-height:1.6}
-/* 关于页：开源组件表格固定列宽并允许换行，避免横向滚动条 */
+
 .spa-body .ab-tb{table-layout:fixed}
 .spa-body .ab-tb .ab-n{white-space:normal; width:25%; overflow-wrap:anywhere}
 .spa-body .ab-tb .ab-d{white-space:normal; overflow-wrap:anywhere}
@@ -1791,7 +1839,7 @@ body.sp-fonting .sp-font{display:flex}
   flex:1 1 auto; min-height:0; overflow:hidden;
   padding:.45rem .55rem .6rem; display:flex; flex-direction:column; gap:.5rem;
 }
-/* 「字体大小」标题与三档按钮同一行；按钮文字本身按档位显示对应字号 */
+
 .spf-size{flex:0 0 auto; display:flex; flex-direction:row; align-items:center; gap:.55rem}
 .spf-lbl{flex:0 0 auto; font-weight:600; font-size:.88rem; color:var(--ink); white-space:nowrap}
 .spf-seg{display:flex; flex:1 1 auto; gap:.36rem; min-width:0}
@@ -1847,13 +1895,11 @@ body.sp-fonting .sp-font{display:flex}
 .spf-row.on{border-color:rgba(58,160,232,.78); background:rgba(58,160,232,.14); color:var(--ink)}
 .spf-row-n{font-size:.67rem; color:var(--sub); letter-spacing:.02em; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .spf-row-s{font-size:.98rem; line-height:1.28; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-/* 只有每个页签最上面的「默认字体」那一行用天蓝色（暗色主题用更亮的同色） */
+
 .spf-row.spf-def .spf-row-s{color:#2f86d6}
 [data-theme="dark"] .spf-row.spf-def .spf-row-s{color:#7cc7ff}
 
-/* 字体页底部：列表占满剩余高度，底部只是设置行（不再固定 1/3）。
-   系统 / 提示：一行（粗细滑条 + 斜体 + 确定）；棋子：两行（上 = 粗细 + 斜体，
-   下 = 黑白子预览 + 小中大 + 仿真扁平 + 确定）。 */
+
 .spf-foot{
   flex:0 0 auto; display:flex; flex-direction:column; gap:.3rem;
   padding:.36rem .5rem .44rem; border-top:1px solid var(--border);
@@ -1862,9 +1908,7 @@ body.sp-fonting .sp-font{display:flex}
 .spf-fbar{display:flex; align-items:center; gap:.42rem; min-width:0}
 .spf-fbar[hidden]{display:none !important}
 .spf-fbar-stone{flex-wrap:nowrap; gap:5px; row-gap:0}
-/* 字体「较大」时 rem 整体放大，这一行会换行把「确定」挤下去。行内一律用 px 固定，
-   与根字号解耦；「小中大」「仿真/玉石/扁平」两组用 flex 等分剩余宽度，
-   正好把这一行填满（适中 / 较大 / 较小 三档都不换行、不溢出、不留空档）。 */
+
 .spf-fbar-stone .spf-stones{gap:5px; flex:0 0 auto}
 .spf-fbar-stone .spf-stone{width:33px; height:33px}
 .spf-fbar-stone .spf-numseg{flex:1 1 0; display:flex; gap:2px; min-width:0}
@@ -1875,7 +1919,7 @@ body.sp-fonting .sp-font{display:flex}
 .spf-wlbl{flex:0 0 auto; display:flex; align-items:baseline; gap:.26rem; min-width:0}
 .spf-lbl2{font-size:.72rem; font-weight:600; color:var(--sub); letter-spacing:.02em}
 .spf-wname{font-size:.7rem; font-weight:600; color:var(--accent); white-space:nowrap}
-/* 粗细滑条：一条 1px 细线 + 每个档位一个圆点（共 5 档） */
+
 .spf-wsl{
   position:relative; flex:1 1 auto; min-width:4.6rem; height:1.5rem;
   display:flex; align-items:center; justify-content:space-between;
@@ -1908,7 +1952,7 @@ body.sp-fonting .sp-font{display:flex}
   width:2.5rem; height:2.5rem; border-radius:50%; flex:0 0 auto;
   display:flex; align-items:center; justify-content:center;
 }
-/* 扁平 = 系统原本的纯色棋子（默认）；仿真 = 径向渐变 + 左上高光 */
+
 .spf-stones.flat .spf-stone.blk{
   background:#191715; color:#f3efe4; border:1px solid #55504a; box-shadow:none;
 }
@@ -1949,33 +1993,25 @@ body.sp-fonting .sp-font{display:flex}
 .spf-ok{
   flex:0 0 auto; margin-left:auto; height:1.56rem; padding:0 .78rem;
   font-size:.8rem; font-weight:600;
-  /* ★ 2026-11-01（用户：点「确定」时按键变长，把旁边的键挤动）：
-     JS（spfOkFixWidth）按「确定 / 已应用」两者较宽者 + 本行 padding 设 minWidth，
-     宽度从此不再随文案变化；padding 保留，文字两侧仍有呼吸位。 */
+  
   white-space:nowrap; box-sizing:border-box; text-align:center;
 }
 .spf-ok-done{border-color:rgba(58,160,232,.9); color:#0f5c8f; background:rgba(58,160,232,.16)}
 [data-theme="dark"] .spf-ok-done{color:#bfe4ff}
 
-/* user-chosen hint face (--logfont / --logweight / --logstyle are set on body).
-   The fallback must be a real family list, never the `inherit` keyword: a keyword inside
-   the list makes the whole font-family declaration invalid and the hint silently stays
-   on the default face. */
+
 .eng-msg, .eng-msg .line, .hint, .pv-box, .lk-status, .fwd-body, .vis-msg{
   font-family:var(--logfont, inherit);
   font-weight:var(--logweight, inherit);
   font-style:var(--logstyle, normal);
 }
 
-/* 2026-10-31 (user): option labels inside 设置 -> 对局设置 turn sky blue. JS (syncLabelAccent)
-   replaces --lbl-accent with black/white when the user's own page colour is close to it,
-   because blue-on-blue would be unreadable. */
+
 body.setwin .sp-setup .row>label,
 body.setwin .sp-setup .ab-sys-t,
 body.setwin .si-k{color:var(--lbl-accent,#2f9ae0); opacity:.92}
 
-/* the three main-window card toggles at the top get their own titled frame, same look as
-   the sections below (dashed frame + grey caption bar) */
+
 .sp-rows .sp-sec{
   border:1px dashed rgba(58,160,232,.62); border-radius:10px;
   margin:0; overflow:hidden; background:rgba(58,160,232,.028);
@@ -1986,17 +2022,17 @@ body.setwin .si-k{color:var(--lbl-accent,#2f9ae0); opacity:.92}
 .sp-rows .sp-sec .sec-h{background:rgba(0,0,0,.07); border-radius:0}
 .sp-rows .sp-sec .sp-row{padding:.4rem .5rem .46rem}
 
-/* ==== Review and analyze (?rva=1)：独立复盘分析版 ==== */
+
 body.rva :is(#hdr,#dockR,#boardFoot,#rvBar,#drawer){display:none !important}
-/* 「独立板块」模式下右栏要重新显示（历史与批量分析可以拖到右侧或单独占据一侧） */
+
 body.rva.rvaIndep #dockR.has{display:flex !important; flex-direction:column; gap:.7rem;
   padding-right:0; overflow-y:auto; overflow-x:hidden}
-/* 右栏原本属于 Meter 主界面的卡片（如「引擎仪表盘」）不能跟着露出来 */
+
 body.rva.rvaIndep #dockR>:not(#rvaHistPane):not(#rvaPane):not(.rva-ph){display:none !important}
 body.rva.rvaIndep #dockR::-webkit-scrollbar{width:6px}
 body.rva.rvaIndep #dockR::-webkit-scrollbar-thumb{background:var(--border); border-radius:99px}
 body.rva.rvaIndep #dockR::-webkit-scrollbar-track{background:transparent}
-/* 左栏在「独立板块」里可能被拖空：空栏必须彻底收成 0 宽（覆盖 body.rva #dockL 的固定宽度） */
+
 body.rva.rvaIndep #dockL:not(.has){flex:0 0 0; width:0; min-width:0; padding:0; overflow:hidden}
 body.rva #stage{padding:.4rem}
 body.rva #dockL{flex:0 0 var(--dock-w,324px); width:var(--dock-w,324px); max-width:none; padding-right:0;
@@ -2009,39 +2045,43 @@ body.rva #boardWrap{padding:.2rem}
 .rva-card{width:100%}
 .rva-card .card-b{overflow:visible}
 .rva-card .row{margin:.3rem 0; gap:.42rem}
-.rva-card .row>label{flex:0 0 4.1rem; font-size:.88rem}
+.rva-card .row>label{flex:0 0 4.1rem; font-size:.88rem; white-space:normal; line-height:1.2; overflow-wrap:anywhere}
 .rva-card .seg button{padding:.3rem .2rem; font-size:.85rem}
 .rva-card .numbox{position:relative; display:flex; flex:0 0 5.4rem; min-width:0}
-/* 控制台小标题：天蓝色 */
+
 .rva-card>.card-b>.row>label,.rva-code-h>label,.rva-log-h>span:first-child{color:#3fb3f0}
-/* 复盘分析标题行：其他设置在最左，手数（黑 N 子 白 M 子）真正居中 */
-.rva-card>.card-h.rva-hd{position:relative; cursor:default; min-height:1.9rem; margin-bottom:.35rem}
-.rva-hd .ttl{font-size:.92rem; font-weight:700}
-.rva-hd #rvaMore{margin-left:auto; background:transparent; border:1px solid var(--border);
+
+.rva-card>.card-h.rva-hd{position:relative; cursor:default; min-height:1.9rem; margin-bottom:.35rem;
+  display:flex; flex-wrap:nowrap; align-items:center; gap:.3rem}
+.rva-hd .ttl{flex:0 1 auto; min-width:0; font-size:.92rem; font-weight:700; line-height:1.2;
+  white-space:normal; overflow-wrap:anywhere; word-break:break-word}
+.rva-hd #rvaMore{flex:0 0 auto; margin-left:.1rem; background:transparent; border:1px solid var(--border);
   border-radius:8px; height:auto; padding:.12rem .42rem;
-  color:#3fb3f0; font-size:.78rem; font-weight:600}
+  color:#3fb3f0; font-size:.78rem; font-weight:600; white-space:normal; overflow-wrap:anywhere;
+  line-height:1.15; text-align:center}
 .rva-hd #rvaMore:hover{color:#7fd0f7; border-color:#3fb3f0}
-.rva-hd-count{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  font-size:.82rem; font-weight:600; color:var(--ink); white-space:nowrap; pointer-events:none}
-/* 两栏控制行：每个控制键占控制栏的 1/2，数字输入框自动拉长 */
+.rva-hd-count{position:static; transform:none; order:0; flex:0 1 auto; margin-left:auto; text-align:right;
+  font-size:.76rem; font-weight:600; color:var(--ink); white-space:normal; overflow-wrap:anywhere;
+  line-height:1.2; pointer-events:none}
+
 .rva-row-2{gap:.35rem; flex-wrap:nowrap}
 .rva-half{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:.3rem}
-.rva-half>label{flex:0 0 auto; font-size:.86rem; color:#3fb3f0; white-space:nowrap}
+.rva-half>label{flex:0 0 auto; font-size:.86rem; color:#3fb3f0; white-space:normal; line-height:1.2; overflow-wrap:anywhere}
 .rva-half .numbox{flex:1 1 auto; width:auto; min-width:0}
 .rva-half .tglbtn{flex:0 0 auto; margin-left:auto}
-/* 复盘左侧选中态：整个按键天蓝色；只黑=紫色；黑白=左紫右天蓝（交界处极短过渡） */
+
 body.rva .rva-card .seg button.on{background:#3fb3f0; border-color:#3fb3f0; color:#03131f}
 body.rva .rva-card #rvaMode button[data-rvam="black"].on{background:#7a5af8; border-color:#7a5af8; color:#fff}
 body.rva .rva-card #rvaMode button[data-rvam="both"].on{
   background:linear-gradient(90deg,#7a5af8 0%,#7a5af8 44%,#6a83f6 50%,#3fb3f0 56%,#3fb3f0 100%);
   border-color:#5f8ef5; color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35)}
-/* 计算评估：不再显示右上角关闭；内部按键改为天蓝边 */
+
 #rvaAnaHost .rva-ana-close{display:none!important}
 #rvaAnaHost .card-h{display:none!important}
 #rvaAnaHost .anbtns .btn,#rvaAnaHost .anbtns .balseg .segbtn{border-color:#3fb3f0}
 #rvaAnaHost .anbtns .balseg{border-color:#3fb3f0}
 #rvaAnaHost .anbtns .btn:hover,#rvaAnaHost .anbtns .balseg .segbtn:hover{border-color:#7fd0f7}
-/* 计算评估：主软件板块插到按键行下面 */
+
 .rva-anahost{display:none; margin:.25rem 0; padding:.17rem; border:1px solid var(--border);
   border-radius:11px; background:var(--chip); position:relative}
 .rva-anahost .card{margin:0; border:0; background:transparent; box-shadow:none}
@@ -2049,11 +2089,11 @@ body.rva .rva-card #rvaMode button[data-rvam="both"].on{
 .rva-anahost .card-b{padding:0; overflow:visible}
 .rva-anahost .anbtns{flex-wrap:wrap; gap:.1rem; margin-bottom:.14rem}
 .rva-anahost .anbtns .btn{flex:1 1 auto}
-/* 分析路线：最高 1.5 倍（27rem），超出时只在路线内容框里滚动；前瞻板块在复盘版删去 */
+
 .rva-anahost .routes-box{max-height:none; overflow:visible; margin:0 0 .18rem}
 .rva-anahost .rt-list{min-height:18rem; max-height:27rem; padding-bottom:.32rem; overflow-y:auto; overflow-x:hidden}
 .rva-anahost .fwdbox{display:none}
-/* 计算评估面板的关闭键 */
+
 .rva-ana-close{position:absolute; top:.15rem; right:.2rem; z-index:6; width:1.4rem; height:1.4rem;
   display:flex; align-items:center; justify-content:center; border:1px solid var(--border);
   border-radius:7px; background:var(--card); color:var(--sub); font-size:.8rem; cursor:pointer; padding:0}
@@ -2063,8 +2103,9 @@ body.rva .rva-card #rvaMode button[data-rvam="both"].on{
   font-size:.76rem; color:var(--sub); pointer-events:none; white-space:nowrap}
 .rva-actions{display:flex; gap:.45rem; margin:.55rem 0 .4rem}
 .rva-actions .btn{flex:1 1 0; height:2rem; font-size:.9rem; display:inline-flex;
-  align-items:center; justify-content:center}
-/* 顶部固定信息栏：第 1 行悬停手信息，第 2 行只显示分析完成 / 正在分析 */
+  align-items:center; justify-content:center; white-space:normal; line-height:1.15;
+  text-align:center; min-width:0; overflow-wrap:anywhere}
+
 .rva-status-inline{margin:0; padding:.32rem .55rem .3rem; border:0; border-bottom:1px solid #3fb3f0;
   border-radius:0; background:transparent; font-size:.8rem; color:var(--sub);
   line-height:1.45; overflow:hidden; height:3.25rem; box-sizing:border-box}
@@ -2076,17 +2117,62 @@ body.rva .rva-card #rvaMode button[data-rvam="both"].on{
 .rva-chartwrap{margin-top:0; padding:.25rem; border:1px solid var(--border);
   border-radius:10px; background:var(--chip)}
 #rvaChart{display:block; width:100%; height:282px; border-radius:8px; cursor:default; touch-action:none}
-/* 图表下方：黑白图例 + 独立窗口（与其他设置同尺寸） */
-.rva-chartfoot{display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .02rem}
+
+.rva-chartfoot{display:flex; align-items:center; gap:.45rem; margin:.2rem 0 .02rem}
 .rva-chartfoot .rva-legend{margin:0; min-height:0; flex:0 1 auto}
-/* 「独立窗口」与「其他设置」同一套按钮样式 */
+
+.rva-chartfoot #rvaDetach{flex:0 0 auto; margin-left:auto; text-align:center;
+  max-width:7.2rem; white-space:normal; overflow-wrap:anywhere}
+
 .rva-card #rvaDetach{background:transparent; border:1px solid var(--border); border-radius:8px;
-  height:auto; padding:.12rem .42rem; color:#3fb3f0; font-size:.78rem; font-weight:600}
+  color:#3fb3f0; font-weight:600}
+
+.rva-card #rvaMore, .rva-card #rvaDetach{
+  display:inline-flex; align-items:center; justify-content:center;
+  height:1.5rem; min-height:1.5rem; padding:0 .46rem; font-size:.74rem; line-height:1;
+  border-radius:8px}
+
+.rva-setbox{border:1px dashed var(--rva-dash,#3a93d8); border-radius:10px;
+  padding:.42rem .45rem .46rem; margin:0 0 .5rem;
+  display:flex; flex-direction:column; gap:.26rem}
+
+[data-theme="dark"] .rva-setbox{border-color:var(--rva-dash,#5cc4f7)}
+.rva-setbox>.row{margin:0}
+
+body:not(.setwin) .card[data-id="setup"] .sec[data-sec="view"]{display:none}
+
+.sp-row.sp-cards2{display:grid; grid-template-columns:1fr 1fr; gap:.34rem}
+.sp-row.sp-cards2>.sp-tgl{width:100%}
+.sp-row.sp-cards2>.sp-tgl[data-card="engine"]{grid-area:1/1}
+.sp-row.sp-cards2>.sp-tgl[data-card="hist"]{grid-area:1/2}
+.sp-row.sp-cards2>.sp-tgl[data-card="analysis"]{grid-area:2/1}
+.sp-row.sp-cards2>.sp-tgl[data-card="setup"]{grid-area:2/2}
+
+
+
+.card[data-id="hist"]{flex:0 0 auto; height:calc(100vh - var(--appHdrH,40px) - 1px);
+  min-height:12rem; display:flex; flex-direction:column}
+.card[data-id="hist"]>.card-b.hist-card{padding:.15rem; min-height:0; max-height:none;
+  flex:1 1 auto; display:flex; overflow:hidden}
+
+.rva-batchp.trn-hist{flex:1 1 auto; height:auto; min-height:0; max-height:none;
+  margin:0; padding:0; border:0; border-radius:0; background:transparent; overflow:hidden}
+.trn-hist .bp-list{flex:1 1 auto; min-height:0; max-height:none}
+
+.trn-hist #bpTrainerHist{display:none !important}
+.trn-hist .bp-status, .trn-hist .bp-chip{display:none !important}
+
+body:not(.rva) .card[data-id="hist"]{height:calc(100vh - var(--appHdrH,40px) - .9rem)}
+
+body:not(.rva) .trn-hist .bp-foot{flex-wrap:nowrap; gap:.2rem}
+body:not(.rva) .trn-hist .bp-foot-r,body:not(.rva) .trn-hist .bp-foot-mid{flex-wrap:nowrap; gap:.2rem}
+body:not(.rva) .trn-hist .bp-foot .bp-btn{padding:.1rem .3rem; font-size:.72rem}
+
 .rva-card #rvaDetach:hover{color:#7fd0f7; border-color:#3fb3f0}
-/* 独立图表窗开启：主界面隐藏整个复盘面板，只保留棋盘 */
-/* 独立图表窗开启：主界面只暂时隐藏图表本身，日志 / 按钮 / 文本框保持可见 */
+
+
 body.rva.chartdet .rva-chartwrap{display:none !important}
-/* 独立窗口（?rvc=1）：只显示整张图表 */
+
 body.rvc{margin:0; overflow:hidden; background:var(--bg)}
 body.rvc #hdr,body.rvc #stage,body.rvc #drawer,body.rvc #about{display:none !important}
 .rvc-only{position:fixed; inset:0; display:flex; flex-direction:column; background:var(--bg);
@@ -2110,7 +2196,7 @@ body.rvc #hdr,body.rvc #stage,body.rvc #drawer,body.rvc #about{display:none !imp
 .rva-legend .lg i{width:.72rem; height:.72rem; border-radius:3px; display:inline-block}
 .rva-hint{margin-top:.35rem; text-align:center}
 
-/* 引擎日志（问题手 = 天蓝色） */
+
 .rva-logbox{margin-top:.3rem; border:1px solid var(--border); border-radius:10px;
   background:var(--chip); overflow:hidden}
 .rva-log-h{display:flex; align-items:center; gap:.4rem; padding:.3rem .5rem;
@@ -2125,15 +2211,37 @@ body.rvc #hdr,body.rvc #stage,body.rvc #drawer,body.rvc #about{display:none !imp
 .rva-log::-webkit-scrollbar-thumb{background:var(--border); border-radius:99px}
 .rva-log-line{white-space:pre-wrap; word-break:break-all; padding:.08rem 0}
 .rva-log-line.bad{color:#3fb3f0; font-weight:700}
-/* 官方 26 开局判定：只给开局叫法上色（每个开局一种颜色），其余文字保持默认 */
+
 .rva-open-name{font-weight:600; color:hsl(var(--oph,220), 72%, 40%)}
 [data-theme="dark"] .rva-open-name{color:hsl(var(--oph,220), 82%, 70%)}
-/* 括号里的（直止 D1）另起一行，与「开局判定：」后的正文对齐（JS 会按实际字宽精确对齐） */
+
 .rva-open-lead{white-space:pre}
 .rva-open-l2{display:block; padding-left:5em}
 
-/* ================= 批量分析 ================= */
+
 .rva-foot-mid{flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center}
+
+.rva-batchrow{display:flex; margin:.28rem 0 .06rem}
+.rva-batchrow .rva-batchbox{display:flex; width:100%; justify-content:stretch; gap:.32rem;
+  padding:3px; border-radius:10px}
+.rva-batchrow .rva-batchbox .btn{flex:1 1 0; min-width:0; height:auto; min-height:1.9rem;
+  padding:.26rem .2rem; font-size:.78rem; line-height:1.2; display:inline-flex;
+  align-items:center; justify-content:center; text-align:center;
+  white-space:normal; overflow-wrap:anywhere; word-break:break-word}
+
+.rva-card .rva-indep-off{flex:0 0 1.9rem; width:1.9rem; min-width:1.9rem; height:1.9rem; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; color:#3fb3f0;
+  border:1px solid #3fb3f0; border-radius:8px; background:transparent}
+.rva-card .rva-indep-off:hover{background:rgba(63,179,240,.12)}
+.rva-card .rva-indep-off svg{width:1rem; height:1rem; display:block; fill:none;
+  stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+
+.rva-batchrow #bpIndep{flex:0 0 2.05rem; width:2.05rem; min-width:2.05rem;
+  min-height:1.9rem; padding:0; margin:0}
+.rva-batchrow #bpIndep svg{width:1.05rem; height:1.05rem; display:block;
+  fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+  pointer-events:none}
+.rva-batchrow #bpIndep.on{background:#3fb3f0; border-color:#3fb3f0; color:#03131f}
 .rva-batchbox{display:inline-flex; align-items:center; gap:.28rem; padding:2px 3px;
   border:1px solid #3fb3f0; border-radius:9px; background:transparent}
 .rva-batchbox .btn{height:auto; padding:.12rem .42rem; font-size:.78rem; font-weight:600;
@@ -2144,7 +2252,7 @@ body.rvc #hdr,body.rvc #stage,body.rvc #drawer,body.rvc #about{display:none !imp
 .rva-batchp{height:840px; display:flex; flex-direction:column; gap:.34rem;
   border:1px solid var(--border); border-radius:10px; padding:.38rem;
   background:var(--card); margin:.28rem 0 .12rem; overflow:hidden}
-/* 2026-12-02（用户）：历史与批量「独立板块」——复盘分析 / 历史与批量分析 可拖动，不带右上角小横杠 */
+
 body.rvaIndep #rvaPane>.card-h, body.rvaIndep #rvaHistPane>.card-h{cursor:grab}
 body.rvaIndep.rva-dragging #rvaPane>.card-h, body.rvaIndep.rva-dragging #rvaHistPane>.card-h{cursor:grabbing}
 body.rvaIndep #rvaHistPane{display:flex; flex-direction:column; min-height:0; flex:0 0 auto}
@@ -2161,7 +2269,12 @@ body.rva-dragging *{cursor:grabbing !important}
 .bp-top .bp-hist{margin-top:.28rem}
 .bp-src{flex:1 1 auto; min-width:0; border:1px solid #3fb3f0; border-radius:8px;
   padding:.28rem .4rem; background:transparent}
-.bp-src-h{display:flex; align-items:center; gap:.28rem; min-height:1.5rem; flex-wrap:nowrap}
+
+.bp-src-h{display:flex; align-items:center; gap:.24rem; min-height:1.5rem; flex-wrap:wrap; row-gap:.24rem; min-width:0}
+
+.bp-src.hist .bp-src-btns{margin-left:auto; flex:0 1 auto}
+.bp-src.hist .bp-src-btns .bp-btn{flex:1 1 0; min-width:0}
+.bp-src.hist .bp-datebar{flex:1 1 100%; width:100%; min-width:0}
 .bp-ttl{font-size:.82rem; font-weight:700; color:#3fb3f0; white-space:nowrap; margin-right:.14rem}
 .bp-src-btns{display:inline-flex; align-items:center; gap:.24rem; min-width:0}
 .bp-btn,.bp-hist{font:inherit; font-size:.78rem; font-weight:600; padding:.12rem .42rem;
@@ -2169,7 +2282,7 @@ body.rva-dragging *{cursor:grabbing !important}
   color:var(--ink); cursor:pointer; white-space:nowrap; line-height:1.3; height:auto}
 .bp-btn:hover,.bp-hist:hover{border-color:#3fb3f0; color:#1f8fd0}
 .bp-blue,.bp-hist{border-color:#3fb3f0; color:#1f8fd0}
-.bp-datebar{display:flex; align-items:center; flex:1 1 auto; min-width:0; min-height:1.5rem}
+.bp-datebar{display:flex; align-items:center; flex:1 1 8.2rem; min-width:8.2rem; min-height:1.5rem}
 .bp-datebar[hidden]{display:none !important}
 .bp-datewrap{position:relative; flex:1 1 auto; min-width:0}
 .bp-datebtn{width:100%; display:flex; align-items:center; justify-content:space-between; gap:.2rem;
@@ -2182,6 +2295,11 @@ body.rva-dragging *{cursor:grabbing !important}
   max-height:11.5rem; overflow-y:auto; overscroll-behavior:contain; background:var(--card);
   border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18); padding:.18rem}
 .bp-datepop[hidden]{display:none !important}
+
+.bp-dh{display:flex; align-items:center; gap:.34rem; padding:.22rem .42rem .1rem;
+  font-size:.7rem; font-weight:700; color:var(--sub); white-space:nowrap}
+.bp-dh:before,.bp-dh:after{content:""; flex:1 1 auto; min-width:.4rem; height:0;
+  border-top:1px dashed #3fb3f0; opacity:.6}
 .bp-dopt{display:block; width:100%; text-align:left; font:inherit; font-size:.76rem;
   padding:.18rem .42rem; border:0; border-radius:5px; background:transparent; color:var(--ink);
   cursor:pointer; white-space:nowrap}
@@ -2201,12 +2319,125 @@ body.rva-dragging *{cursor:grabbing !important}
   font-family:"Cascadia Mono",Consolas,"Segoe UI",monospace; white-space:pre-wrap; word-break:break-all}
 .bp-cb{min-height:1.5em; padding:.12rem 0; border-bottom:1px dashed #3fb3f0; outline:none}
 .bp-cb:last-child{border-bottom:0}
-.bp-code-in::-webkit-scrollbar,.bp-list::-webkit-scrollbar{width:8px; height:8px}
+
+.bp-code-in::-webkit-scrollbar,.bp-list::-webkit-scrollbar{width:4.8px; height:4.8px}
 .bp-code-in::-webkit-scrollbar-button,.bp-list::-webkit-scrollbar-button{display:none; width:0; height:0}
 .bp-code-in::-webkit-scrollbar-thumb,.bp-list::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px}
+
 .bp-list{flex:1 1 auto; min-height:0; overflow:auto; border:1px solid var(--border);
-  border-radius:8px; padding:.32rem; position:relative; background:var(--page,var(--card))}
+  border-radius:8px; padding:.16rem; position:relative; background:var(--page,var(--card))}
+
+.bp-list:focus,.bp-list:focus-visible{outline:none}
+.bp-list:focus-visible{box-shadow:inset 0 0 0 1px rgba(63,179,240,.34)}
+.rva-batchp button:focus,.rva-batchp button:focus-visible{outline:none}
+.rva-batchp button:focus-visible{border-color:rgba(63,179,240,.75)}
 .bp-list.drop{box-shadow:inset 0 0 0 2px #3fb3f0}
+
+.bp-grpbox{border:1px solid var(--border); border-radius:9px; padding:.06rem .18rem .18rem;
+  margin:.14rem .06rem .28rem; background:rgba(63,179,240,.045)}
+
+.bp-grpbox.cur{background:rgba(63,179,240,.115); border-color:rgba(63,179,240,.72)}
+.bp-grpbox:hover{background:rgba(63,179,240,.115); border-color:rgba(63,179,240,.72)}
+.bp-grpbox.pen{background:rgba(63,179,240,.20); border-color:#3fb3f0;
+  box-shadow:inset 0 0 0 1px rgba(63,179,240,.30)}
+[data-theme="dark"] .bp-grpbox{background:rgba(63,179,240,.075)}
+[data-theme="dark"] .bp-grpbox.cur{background:rgba(63,179,240,.155); border-color:rgba(63,179,240,.72)}
+[data-theme="dark"] .bp-grpbox:hover{background:rgba(63,179,240,.155); border-color:rgba(63,179,240,.72)}
+[data-theme="dark"] .bp-grpbox.pen{background:rgba(63,179,240,.24)}
+.bp-grpbody{min-height:1rem; border-radius:6px}
+
+.bp-grpbody.dropgrp{box-shadow:inset 0 2px 0 #3fb3f0; background:rgba(63,179,240,.12)}
+.bp-item.dropbefore{box-shadow:0 -2px 0 #3fb3f0}
+
+.rva-batchp button,.rva-batchp input,.rva-batchp .bp-item,.rva-batchp .bp-grp-name,
+.rva-batchp .bp-icon,.rva-batchp .bp-grp-h{cursor:default}
+.bp-item[draggable="true"],.bp-item[draggable="true"]:active{cursor:default}
+body.rva-dragging .rva-batchp *{cursor:default !important}
+
+.bp-grp-h{display:flex; align-items:center; gap:.34rem; margin:.24rem .08rem .2rem; min-width:0}
+.bp-grp-t{flex:0 0 auto; width:1.05rem; height:1.05rem; padding:0; line-height:1;
+  border:0; background:transparent; color:#3fb3f0; font-size:.72rem;
+  cursor:pointer; transform:rotate(0deg); transition:transform .14s ease}
+.bp-grp-t.open{transform:rotate(90deg)}
+.bp-grp-line{flex:1 1 auto; min-width:.65rem; height:0; border-top:1px dashed #3fb3f0; opacity:.68}
+.bp-grp-line.blue{border-top-style:solid; opacity:.85}
+
+.bp-grp-name{flex:0 1 auto; width:auto; max-width:min(60%,18rem); min-width:0; font-size:.78rem; font-weight:700;
+  color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer}
+.bp-grp-h.dblhit{cursor:pointer}
+
+.bp-grp-ed{flex:0 0 auto; width:1.16rem; height:1.16rem; padding:0; line-height:1;
+  border:1px solid #3fb3f0; border-radius:5px; background:transparent; color:#1f8fd0;
+  font-size:.78rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center}
+.bp-grp-ed:hover{background:rgba(63,179,240,.12)}
+
+.bp-daygrp{border:1px solid var(--border); border-radius:9px; padding:.06rem .2rem .22rem;
+  margin:.22rem .06rem .38rem; background:rgba(63,179,240,.045)}
+.bp-daygrp.alt1{background:rgba(46,196,182,.055)}
+[data-theme="dark"] .bp-daygrp{background:rgba(63,179,240,.075)}
+[data-theme="dark"] .bp-daygrp.alt1{background:rgba(46,196,182,.075)}
+.bp-daygrp .bp-grp-h{margin-top:.14rem}
+.bp-foot-mid{display:flex; gap:.3rem; justify-self:center; min-width:0}
+.bp-foot #bpFootMid,.bp-foot .bp-foot-mid{justify-self:center}
+
+.bp-icon{flex:0 0 auto; width:1.24rem; height:1.24rem; display:inline-flex; align-items:center;
+  justify-content:center; padding:0; border:1px solid #3fb3f0; border-radius:5px;
+  background:transparent; color:#1f8fd0; cursor:pointer; font-size:.8rem; font-weight:700}
+.bp-icon svg{width:.85rem; height:.85rem; fill:none; stroke:currentColor; stroke-width:1.4;
+  stroke-linecap:round; stroke-linejoin:round}
+.bp-icon:hover{background:rgba(63,179,240,.13)}
+
+.bp-icon.bp-pen{color:#1f8fd0; border:1px solid #3fb3f0; border-radius:5px; font-size:.92rem;
+  width:1.42rem; height:1.5rem; margin-right:.05rem}
+.bp-icon.bp-pen.on{background:rgba(63,179,240,.22); box-shadow:inset 0 0 0 1px #3fb3f0; font-weight:700}
+.bp-newgrp{white-space:nowrap}
+.bp-newgrp[hidden],.bp-icon.bp-pen[hidden]{display:none !important}
+
+.bp-src:not(.hist) .bp-src-h{flex-wrap:nowrap; gap:.1rem}
+.bp-src:not(.hist) .bp-src-h>.bp-pen{order:1}
+.bp-src:not(.hist) .bp-src-h>.bp-ttl{order:2}
+.bp-src:not(.hist) .bp-src-h>#bpNormActs{order:3; flex:1 1 auto; min-width:0; gap:.14rem}
+.bp-src:not(.hist) .bp-src-h>.bp-newgrp{order:4; margin-left:auto}
+.bp-src:not(.hist) .bp-src-h>#bpActs{order:6}
+.bp-src:not(.hist) .bp-src-h>.bp-datebar{order:7}
+.bp-src:not(.hist) #bpNormActs>.bp-btn{flex:1 1 auto; padding:.14rem .3rem; font-size:.74rem}
+.bp-src:not(.hist) #bpNewGrp{width:1.42rem; height:1.5rem}
+.bp-src:not(.hist) #bpNewGrp svg{width:.95rem; height:.95rem}
+
+.bp-src:not(.hist) .bp-src-h .bp-btn{min-height:1.55rem}
+[data-lang="zh"] .bp-src:not(.hist) .bp-ttl{margin-right:.02rem; font-size:.76rem}
+[data-lang="zh"] .bp-src:not(.hist) #bpNormActs{gap:.08rem}
+[data-lang="zh"] .bp-src:not(.hist) #bpNormActs>.bp-btn{padding:.14rem .26rem; font-size:.72rem}
+
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) .bp-src-h{flex-wrap:wrap; row-gap:.2rem}
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) .bp-src-h::after{content:""; flex:0 0 100%; height:0; order:4; margin:0}
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) .bp-src-h>.bp-newgrp{order:3; margin-left:auto}
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) .bp-src-h>#bpNormActs{order:5}
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) .bp-ttl{margin-right:.02rem; font-size:.8rem; white-space:nowrap}
+body:not(.rva)[data-lang="en"] .bp-src:not(.hist) #bpNormActs>.bp-btn{padding:.17rem .42rem; font-size:.78rem}
+
+body.rva[data-lang="en"] .bp-src:not(.hist) .bp-src-h{flex-wrap:nowrap; gap:.14rem}
+body.rva[data-lang="en"] .bp-src:not(.hist) .bp-ttl{margin-right:.02rem; font-size:.8rem}
+body.rva[data-lang="en"] .bp-src:not(.hist) #bpNormActs{gap:.18rem}
+body.rva[data-lang="en"] .bp-src:not(.hist) #bpNormActs>.bp-btn{padding:.17rem .5rem; font-size:.8rem}
+.bp-grp-ed.on{background:rgba(63,179,240,.24); border-color:#3fb3f0}
+
+.bp-grp-h.ren .bp-grp-name{flex:0 1 auto; width:auto; max-width:min(60%,18rem)}
+.bp-grp-h .bp-grp-name input.bp-grp-ren{display:inline-block; width:auto; max-width:100%; min-width:3.4rem;
+  font:inherit; font-size:.78rem; font-weight:700; line-height:1.25;
+  padding:.03rem .3rem; height:1.22rem; border:1px solid #3fb3f0; border-radius:5px;
+  background:rgba(63,179,240,.10); color:var(--ink); outline:none; text-align:center;
+  box-sizing:border-box; cursor:text}
+.bp-grp-h .bp-grp-name input.bp-grp-ren::selection{background:rgba(63,179,240,.30)}
+[data-theme="dark"] .bp-grp-h .bp-grp-name input.bp-grp-ren{background:rgba(63,179,240,.20)}
+
+#dbAnnotInput{position:absolute; z-index:40; margin:0; padding:0 1px;
+  border:1px solid #3fb3f0; border-radius:4px; outline:none;
+  background:transparent; color:#0a6f74; font-weight:700; text-align:center;
+  line-height:1; box-sizing:border-box; caret-color:#0a6f74}
+#dbAnnotInput::selection{background:rgba(63,179,240,.30)}
+[data-theme="dark"] #dbAnnotInput{color:#9fe4e8; border-color:#3fb3f0}
+body.annot-on #boardWrap canvas{cursor:crosshair}
 .bp-item{border:1px solid var(--border); border-radius:7px; padding:.24rem .46rem;
   margin-bottom:.24rem; background:var(--card); font-size:.82rem; user-select:none}
 .bp-item.sel{border-color:#3fb3f0; background:rgba(63,179,240,.11)}
@@ -2225,15 +2456,34 @@ body.rva-dragging *{cursor:grabbing !important}
 .bp-rule{border:1px solid var(--border); border-radius:4px; padding:0 .24rem; white-space:nowrap; font-size:.74rem}
 .bp-rule.free{color:#0f8f86; border-color:#74d3c9; background:rgba(46,196,182,.10)}
 .bp-rule.long{color:#2b6fb3; border-color:#7fb8ef; background:rgba(63,179,240,.10)}
-.bp-rule.renju{color:#1c3f94; border-color:#6d93d8; background:rgba(28,63,148,.10)}
+
+.bp-rule.renju{color:#1f6fbf; border-color:#5ab0e6; background:#fff}
+[data-theme="dark"] .bp-rule.renju{color:#9fdcff; border-color:#3f8fc4; background:rgba(63,179,240,.16)}
 .bp-exp{font:inherit; font-size:.75rem; padding:.02rem .34rem; border:1px solid #3fb3f0;
   color:#1f8fd0; background:transparent; border-radius:4px; cursor:pointer}
 .bp-date{font-size:.72rem; color:var(--sub)}
 .bp-datesep{display:block; margin:.32rem 0 .26rem; color:#3fb3f0; font-size:.76rem; font-weight:600}
 .bp-datesep:after{content:""; display:block; height:1px; background:#3fb3f0; margin-top:.1rem}
-.bp-foot{display:flex; gap:.3rem; flex:0 0 auto; align-items:center}
-.bp-foot .bp-btn{flex:0 0 auto; white-space:nowrap}
+
+.bp-foot{display:flex; flex-wrap:nowrap; gap:.2rem; flex:0 0 auto; align-items:center; justify-content:space-between; min-width:0}
+
+.bp-foot-r{display:flex; gap:.2rem; margin-left:auto; min-width:0; flex-wrap:nowrap}
+.bp-foot-mid{display:flex; gap:.2rem; flex-wrap:nowrap; min-width:0}
+.bp-foot #bpTrainerHist.on{color:#3fb3f0; border-color:#3fb3f0; font-weight:700}
+.bp-foot #bpTrainerHist[hidden]{display:none !important}
+.bp-foot #bpExpAll{margin-right:auto}
+
+.bp-foot .bp-btn{flex:0 0 auto; white-space:nowrap; padding:.1rem .3rem; font-size:.72rem;
+  height:1.8rem; min-height:1.8rem; box-sizing:border-box;
+  display:inline-flex; align-items:center; justify-content:center}
+.bp-foot-del{display:flex; gap:.2rem; flex:0 0 auto; align-items:center}
+.bp-foot .bp-sym{width:1.8rem; min-width:1.8rem; height:1.8rem; padding:0 !important;
+  display:inline-flex; align-items:center; justify-content:center}
+.bp-foot .bp-sym svg{width:20px !important; height:20px !important; fill:none; stroke:currentColor;
+  stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round}
+.bp-foot .bp-sym:disabled{opacity:.42; cursor:default}
 .bp-foot[hidden]{display:none}
+.fileDrop{outline:2px dashed #3fb3f0; outline-offset:-5px; border-radius:.3rem}
 .bp-msg{font-size:.75rem; color:var(--sub); min-height:1.05rem; flex:0 0 auto}
 .bp-dragbox{position:absolute; border:1px solid #3fb3f0; background:rgba(63,179,240,.13);
   pointer-events:none; z-index:5; border-radius:2px}
@@ -2241,11 +2491,24 @@ body.rva-dragging *{cursor:grabbing !important}
   border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18);
   padding:.2rem; font-size:.82rem; display:none}
 .bp-menu.on{display:block}
+.bp-menu .bp-mi{position:relative}
 .bp-menu button{display:block; width:100%; text-align:left; font:inherit; font-size:.82rem;
   padding:.22rem .48rem; border:0; border-radius:5px; background:transparent; color:var(--ink); cursor:pointer}
 .bp-menu button:hover{background:rgba(63,179,240,.12); color:#1f8fd0}
 
-/* 局面代码框 */
+.bp-menu .bp-subarrow{float:right; color:#3fb3f0}
+.bp-menu .bp-submenu{display:none; position:absolute; left:100%; top:0; min-width:9.6rem;
+  margin-left:.12rem; padding:.2rem; background:var(--card); border:1px solid var(--border);
+  border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:100}
+.bp-menu .bp-mi.has-sub:hover > .bp-submenu{display:block}
+.bp-menu .bp-submenu button{white-space:nowrap}
+
+.bp-menu button:disabled,
+.bp-menu button.dis{opacity:.42; color:var(--sub); cursor:not-allowed; background:transparent}
+.bp-menu button:disabled:hover,
+.bp-menu button.dis:hover{background:transparent; color:var(--sub)}
+
+
 .rva-code{margin-top:.45rem}
 .rva-code-h{display:flex; align-items:center; gap:.35rem; margin-bottom:.22rem;
   font-size:.8rem; font-weight:700; color:var(--ink)}
@@ -2259,20 +2522,27 @@ body.rva-dragging *{cursor:grabbing !important}
 .rva-code textarea:focus{border-color:var(--accent)}
 .rva-more{flex:0 0 auto; padding:.3rem .55rem; font-size:.8rem; height:1.85rem}
 .rva-card .rva-more{color:#3fb3f0}
-/* 开始分析：天蓝色细边框（常态透明底，运行时 accent 填充） */
+
 #rvaRun, #rvaBoardRun{border:1px solid #3fb3f0}
 #rvaRun:not(.accent), #rvaBoardRun:not(.accent){background:transparent; color:#3fb3f0}
 #rvaRun.accent, #rvaBoardRun.accent{background:rgba(63,179,240,.16); border-color:#7fd0f7}
 #rvaRun:disabled, #rvaBoardRun:disabled{opacity:.55}
 
-/* 棋盘下方复盘控制栏（与训练器同款） */
-#rvaFoot{display:flex; align-items:center; gap:.4rem; flex:0 0 auto;
+
+/* The review footer is allowed to take two lines. Forcing it to one row meant the column's
+   min-content was the whole button strip, so a window that was 30 px too narrow clipped the
+   right edge of the footer AND the board instead of wrapping. */
+#rvaFoot{display:flex; align-items:center; flex-wrap:wrap; gap:.34rem .4rem; flex:0 0 auto;
   min-width:0; padding:.1rem 0; position:relative}
 #rvaFoot[hidden]{display:none !important}
-#rvaFoot .rf-l{flex:1 1 0; display:flex; align-items:center; justify-content:flex-start; min-width:0}
+/* Each end group wraps too: without this a single group wider than the column overflows it
+   (the buttons are nowrap), and that overflow is what clipped the last icons. */
+#rvaFoot .rf-l{flex:1 1 0; display:flex; align-items:center; justify-content:flex-start;
+  flex-wrap:wrap; gap:.3rem .34rem; min-width:0}
 #rvaFoot .rf-mid{flex:0 1 auto; display:flex; align-items:center; justify-content:center;
   gap:.42rem; flex-wrap:wrap; min-width:0}
-#rvaFoot .rf-r{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:flex-end}
+#rvaFoot .rf-r{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:flex-end;
+  flex-wrap:wrap; gap:.3rem .34rem}
 #rvaFoot .btn{padding:.16rem .5rem; font-size:.86rem; display:inline-flex;
   align-items:center; justify-content:center; white-space:nowrap}
 #rvaFoot #rvaExport{border-color:rgba(63,179,240,.55); color:#3fb3f0; font-weight:600}
@@ -2288,8 +2558,8 @@ body.rva-dragging *{cursor:grabbing !important}
 .rva-pop .sp-ttl{font-size:.8rem; color:var(--sub)}
 .rva-pop .btn{height:1.7rem; padding:.1rem .48rem; font-size:.84rem}
 
-/* 低分辨率 / 矮屏：压缩提示框和日志高度，图表高度由 JS 按窗口高度自适应 */
-/* ---- 2026-11-27 设置窗横向改版：左侧导航 + 右侧页面（参考 Windows 设置） ---- */
+
+
 #setPane{flex-direction:row; background:var(--bg)}
 .sp-nav{flex:0 0 8.4rem; display:flex; flex-direction:column; gap:.18rem; padding:.55rem .45rem;
   border-right:1px solid var(--border); background:var(--card); overflow-y:auto}
@@ -2308,28 +2578,28 @@ body.rva-dragging *{cursor:grabbing !important}
 .sp-page.on{display:flex}
 .sp-page-scroll{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding:.5rem .72rem .7rem}
 .sp-page-fill{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden}
-/* 语言页 */
+
 .sp-lang-list{display:flex; flex-direction:column; gap:.45rem; padding-top:.8rem}
 .sp-lang-opt{height:2.5rem; padding:0 .85rem; border:1px solid var(--border); border-radius:9px;
   background:var(--card); color:var(--ink); font:inherit; font-size:.95rem; text-align:left; cursor:pointer}
 .sp-lang-opt:hover{border-color:var(--sub)}
 .sp-lang-opt.on{border-color:var(--accent); color:var(--accent); font-weight:700}
-/* 主题页：调色板铺满右侧；自定义按钮留在页面内 */
+
 body.setwin .sp-page-fill > #colorPop{flex:1 1 auto; min-height:0; display:flex; flex-direction:column}
 body.setwin .sp-page-fill > #colorPop[hidden]{display:none}
 body.setwin .sp-page-fill #colorPop .cp-card{height:100%; width:100%}
 body.setwin .sp-page-fill #colorPop .cp-body{flex:1 1 auto; min-height:0; overflow-y:auto}
 body.setwin .cp-themes-view .cp-custom{display:flex}
 body.setwin .cp-custom-view .cp-cush{display:flex}
-/* 字体页 / 关于页：页内铺满并滚动 */
+
 .sp-page-fill .spf-body{flex:1 1 auto; min-height:0}
 .sp-page-fill .spa-body{flex:1 1 auto; min-height:0; overflow-y:auto}
-/* 引擎 / 显示页内的卡片板块 */
+
 .sp-page-scroll.sp-setup{padding:.5rem .72rem .7rem}
 .sp-page-scroll .card.sp-embed{margin:0}
 .sp-page-scroll .sp-setup .sec{margin:.15rem 0 .5rem}
 
-/* ---- 2026-11-27 设置窗精简：选中天蓝、主题格恢复原高 + 滚动、自定义置顶并压缩 ---- */
+
 .sp-nav-item.on{color:#3fb3f0}
 .sp-nav-item.on::before{background:#3fb3f0}
 body.setwin .sp-page-fill #colorPop .cp-body{overflow-y:auto; padding-top:.45rem}
@@ -2339,7 +2609,12 @@ body.setwin .cp-themes button{padding:.2rem .22rem .18rem; gap:.14rem}
 body.setwin .cp-th-sw{height:1.15rem; min-height:1.15rem; flex:0 0 auto}
 body.setwin .cp-th-nm{font-size:.62rem}
 body.setwin .cp-themes-view .cp-custom{display:flex; align-items:center; justify-content:center; margin:0 0 .42rem; height:1.9rem; flex:0 0 auto}
-/* 自定义页：铺满小窗；文字/按键垂直居中；RGB 数值框加长、代码框缩到原来的 0.4 */
+body.setwin .cp-custbar{margin:0 0 .42rem; padding:.38rem}
+body.setwin .cp-custbar .cp-custom{width:25%; flex:0 0 25%; height:auto; min-height:2.3rem; margin:0}
+body.setwin .cp-hist-item .cp-th-sw{height:1.05rem; min-height:1.05rem}
+body.setwin .cp-hist-nm{font-size:.56rem}
+body.setwin .cp-custom-view .cp-apply{height:1.62rem; font-size:.78rem}
+
 body.setwin .cp-custom-view{overflow-y:auto; padding-right:2px; gap:.62rem}
 body.setwin .cp-custom-view .cp-cush{padding-bottom:.25rem}
 body.setwin .cp-custom-view .cp-cush .btn{height:1.62rem; display:flex; align-items:center; justify-content:center; line-height:1; padding:0 .5rem}
@@ -2368,23 +2643,74 @@ body.setwin .sp-page-fill #colorPop .cp-body::-webkit-scrollbar-button{display:n
 body.setwin .sp-page-fill #colorPop .cp-body::-webkit-scrollbar-track{background:transparent}
 body.setwin .sp-page-fill #colorPop .cp-body::-webkit-scrollbar-thumb{background:var(--border); border-radius:99px}
 
-/* ---- 2026-12-02 低分辨率 / 低高清屏适配 ----
-   窄窗（含 1024×600、1280×720 高缩放）下底部操作条原来会把右侧按钮顶出窗口边缘；
-   这里收紧按钮间距/字号，并让复盘底栏允许换行，保证「序号 / 生成分析报告」始终完整可点。 */
+
 @media (max-width:1000px){
   #boardFoot{gap:.14rem .2rem}
   #boardFoot .btn{padding:.13rem .36rem; font-size:.8rem}
   #boardFoot .btn.ico{padding:.13rem .32rem}
   #boardFoot .bf-side{gap:.26rem}
-  /* 不允许中段按钮组被压缩后让内部按钮溢出（原来会串到右侧、被窗口裁掉） */
+  
   #boardBtns{gap:.26rem; flex:0 0 auto}
 
   #rvaFoot{flex-wrap:wrap; gap:.26rem .3rem}
   #rvaFoot .btn{padding:.13rem .36rem; font-size:.8rem}
-  #rvaFoot .rf-l,#rvaFoot .rf-r{min-width:max-content}
+  #rvaFoot .rf-l,#rvaFoot .rf-r{min-width:0}
   #rvaFoot .rf-mid{gap:.3rem}
 }
 @media (max-width:960px){
-  /* 复盘左栏跟随窗口收窄，把宽度让给棋盘 */
+  
   body.rva{--dock-w:300px}
+}
+
+
+@media (min-width:761px){
+  /* English labels are shorter but the window can still be too narrow for one row: keep the
+     same wrapping rule so the footer never pushes the board column wider than the window. */
+  body.rva[data-lang="en"] #rvaFoot{flex-wrap:wrap; gap:.24rem}
+  body.rva[data-lang="en"] #rvaFoot .rf-l,
+  body.rva[data-lang="en"] #rvaFoot .rf-r{flex:0 0 auto; min-width:0}
+  body.rva[data-lang="en"] #rvaFoot .rf-mid{flex:1 1 auto; flex-wrap:nowrap; gap:.24rem; min-width:0}
+  body.rva[data-lang="en"] #rvaFoot .btn{padding:.13rem .34rem; font-size:.76rem}
+  body.rva[data-lang="en"] #rvaFoot .btn.ico{padding:.13rem .3rem}
+  body.rva[data-lang="en"] #rvaFoot #rvaFirst,
+  body.rva[data-lang="en"] #rvaFoot #rvaPrev5,
+  body.rva[data-lang="en"] #rvaFoot #rvaPrev,
+  body.rva[data-lang="en"] #rvaFoot #rvaNext,
+  body.rva[data-lang="en"] #rvaFoot #rvaNext5,
+  body.rva[data-lang="en"] #rvaFoot #rvaLast{font-size:.94rem; min-width:1.85rem; padding:.13rem .3rem}
+}
+
+/* 4.55 small-window fit: board stays inside the viewport, side panels scale to 85%,
+   and the AI-side / board-move popups wrap instead of being squeezed out of shape. */
+/* Compact layout is driven by the class alone (JS toggles it below 980 px), not by a
+   media query: with the query the 80% width could apply to a window that was actually
+   wide (different CSS-vs-window widths), so narrow looked full-size and wide looked
+   shrunk. Class on = narrow = 80%, class off = wide = full width. */
+body.compactDock .dock.has,
+body.docksTight .dock.has{
+  flex-basis:calc(var(--dock-w,324px) * .8);
+  width:calc(var(--dock-w,324px) * .8);
+}
+@media (max-width:979px){
+  /* Keep the invariant in compact mode too: the board column is never narrower
+     than the one-row key footer, so keys cannot spill out of the board area. */
+  body.compactDock #boardCol{min-width:min-content}
+  #boardFoot > #aiSidePop,
+  #boardFoot > #shiftPop,
+  #boardFoot > #mirrorPop{
+    /* Floating card: size to its contents, never stretch to the full footer width. */
+    flex:0 1 auto; width:max-content; max-width:calc(100% - .8rem);
+    box-sizing:border-box; min-width:0; white-space:normal;
+    flex-wrap:wrap; row-gap:.28rem; justify-content:center;
+  }
+  #boardFoot > #aiSidePop .ai-grp,
+  #boardFoot > #shiftPop .sp-btns,
+  #boardFoot > #mirrorPop .sp-btns{
+    flex:0 1 auto; max-width:100%; flex-wrap:wrap; justify-content:center;
+  }
+  #boardFoot > #aiSidePop .ainum{flex:0 0 4.2rem}
+  #boardFoot > #aiSidePop .btn,
+  #boardFoot > #shiftPop .btn,
+  #boardFoot > #mirrorPop .btn{flex:0 0 auto; white-space:nowrap}
+  #boardFoot > #aiSidePop .tglbtn{padding:.06rem .3rem; white-space:nowrap}
 }
