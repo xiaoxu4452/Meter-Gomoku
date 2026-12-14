@@ -6,9 +6,10 @@ three-state pause key. Chinese version: [README.md](README.md).
 
 The current desktop release is **4.58**: hovering a coordinate in the analysed route previews the whole
 predicted line on the board (translucent numbered stones, gone as soon as the pointer leaves); the web
-Rapfi engine is rebuilt from the latest source (stronger search); the web renju forbidden-move check is
-now a direct port of Wenzhe Lu's ForbiddenPointFinder reference (fixing the false double-threes); the web
-calculator reports v20261214a, and both desktop executables plus ui.pak are 4.58.
+renju forbidden-move check is now a direct port of Wenzhe Lu's ForbiddenPointFinder reference (fixing the
+false double-threes); the web calculator reports v20261214a. This round also rebuilt the web Rapfi from the
+latest source and verified it in a real browser - the output is byte-identical to the deployed 044 engine,
+so the web build already runs the current source.
 
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)

@@ -985,8 +985,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 <!-- ================================================================ 15 -->
 <section class="sheet" id="s16">
   <h2><span class="num">15</span><span class="zh">4.58 更新</span><span class="en">What&rsquo;s new in 4.58</span></h2>
-  <p class="zh">4.58 把「分析路线」的悬浮预览真正做出来，网页版换成按最新源码重编的 Rapfi 引擎，网页版连珠禁手改用参考实现直译，桌面端与网页端版本号一并更新。</p>
-  <p class="en">4.58 makes the 分析路线 hover preview actually visible, rebuilds the web Rapfi engine from the latest source, replaces the web renju check with a direct port of the reference implementation, and bumps both the desktop and web version numbers.</p>
+  <p class="zh">4.58 把「分析路线」的悬浮预览真正做出来，网页版连珠禁手改用参考实现直译，并用最新源码重编网页版 Rapfi 做了真浏览器验证（产物与线上一致），桌面端与网页端版本号一并更新。</p>
+  <p class="en">4.58 makes the 分析路线 hover preview actually visible, replaces the web renju check with a direct port of the reference implementation, rebuilds and verifies the web Rapfi from the latest source in a real browser (byte-identical to what is deployed), and bumps both the desktop and web version numbers.</p>
 
   <table class="ftable">
     <caption class="sr-only">
@@ -999,9 +999,9 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
         <p class="ft-desc en">Hover any coordinate in the analysed route and that row&rsquo;s whole predicted line is painted on the board: translucent numbered stones alternating colours, the hovered move fully opaque with a dashed purple ring, gone the moment the pointer leaves. The overlay used to be switched off entirely in compose mode (<code>pvOverlayOn()</code> returned false), which is why hovering looked dead.</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">02</span><div class="ft-body">
-        <div class="ft-head"><span class="ft-title zh">网页版引擎按最新源码重编</span><span class="ft-sub">Rebuilt web engine</span></div>
-        <p class="ft-desc zh">网页版 Rapfi 用当前最新的引擎源码重编为 single / multi 两套 simd128 WebAssembly（含官方 NNUE 权重），搜索更强；引擎版本号一起换新，浏览器里的旧缓存不会再把老 wasm 喂回来。</p>
-        <p class="ft-desc en">The web Rapfi is rebuilt from the current engine source into single and multi simd128 WebAssembly builds (with the official NNUE weights), giving a stronger search. The engine version is bumped so the browser never serves the old wasm from cache.</p>
+        <div class="ft-head"><span class="ft-title zh">网页版引擎：重编验证，已是最新源码</span><span class="ft-sub">Web engine verified</span></div>
+        <p class="ft-desc zh">本轮用最新引擎源码把网页版 Rapfi 重新编译为 single / multi 两套 simd128 WebAssembly，并在真浏览器里跑通（multi 8 线程 d24、single d17，控制台零错误）。产物与线上现役 <code>rapfi-*-044-simd128.wasm</code> <b>逐字节相同</b>、数据包与 <code>rapfi-044.data</code> 的 SHA 也一致——说明网页端已经在跑最新源码，重编不会凭空变强，因此线上引擎文件不做替换（网页 Strength 的差距来自原生 SIMD / PGO，不是源码版本）。</p>
+        <p class="ft-desc en">This round rebuilt the web Rapfi from the current engine source into single and multi simd128 WebAssembly and verified both in a real browser (multi: 8 threads, depth 24; single: depth 17; zero console errors). The output is <b>byte-identical</b> to the deployed <code>rapfi-*-044-simd128.wasm</code>, and the data pack matches <code>rapfi-044.data</code> by SHA — the web build already runs the latest source, so rebuilding cannot make it stronger and the deployed engine files are left untouched (the strength gap comes from native SIMD / PGO, not from a newer source).</p>
       </div></div></td></tr>
       <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
         <div class="ft-head"><span class="ft-title zh">网页版禁手按参考实现修正</span><span class="ft-sub">Reference renju check</span></div>
