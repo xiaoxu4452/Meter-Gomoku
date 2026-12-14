@@ -152,8 +152,7 @@
           <button id="btn_shift" class="btn ico" title="Shift position (move all stones by one cell)">✥</button>
         </span>
       </div>
-      <!-- 三个弹窗按复盘器的思路悬浮在按钮行上方：打开时按钮与棋盘都不让位，
-           不再隐藏行内按键、不再占用按钮行宽度。 -->
+      <!-- The popovers float above the button row (same pattern as the review window): opening one moves neither the row nor the board. -->
       <div id="mirrorPop" hidden="">
         <span class="sp-ttl" id="t_mirrorTtl">Flip stone layout</span>
         <span class="sp-btns">
@@ -457,7 +456,7 @@
           <button id="btn_fwd_clear" class="btn" data-i18n="fwdClear" title="清除计算 / 平衡点 / 扫描分析 / 前瞻 · VCF · VCT 留在棋盘上的所有标记（不动局面）">Clear</button>
         </div>
 
-        <!-- 分析路线：几条候选就几条线，行内是引擎的整条 PV（参考 gomocalc 的 bestline 表） -->
+        <!-- Analysis route: one line per candidate, each row carries the engine full PV (gomocalc bestline table). -->
         <div class="routes-box" id="routesBox">
           <div class="rt-head">
             <span class="rt-ttl" data-i18n="rtTitle">Routes</span>
@@ -567,9 +566,7 @@
       </div>
     </section>
 
-    <!-- ★ 2026-12-07（用户）：训练器第 4 张卡片「历史与批量」——
-         与复盘器的「历史与批量」同一套面板，但没有批量分析 / 训练器历史 / 状态徽标 /
-         右键的「重新分析 · 分析报告」，只做「导入、挑一局、拷出去」。 -->
+    <!-- Trainer card 4 (history and batch) reuses the review panel without batch analysis, trainer history, status badges or the re-analyse / report context menu: import, pick a game, copy out. -->
     <section class="card" data-id="hist" hidden="">
       <div class="card-h">
         <span class="ttl" id="t_hist">历史与批量</span>
@@ -640,8 +637,7 @@
       <button id="cp_close" class="btn">Close</button>
     </div>
     <div class="modal-body cp-body">
-      <!-- ★ 2026-10-31（用户：彻底重写主题）主题页 = 20 套主题（浅色 / 深色 + 18 套色系），
-           下面一枚「自定义」；点开它，整块内容换成调色板，未点开时不出现色板。 -->
+      <!-- Theme page: 20 presets (light, dark and 18 colour schemes) plus a Custom entry that replaces the page body with the palette. -->
       <div class="cp-view cp-themes-view" id="cpThemesView">
         <div class="cp-custbar" id="cpCustBar">
           <button id="cp_custom" type="button" class="btn cp-custom">Custom</button>
