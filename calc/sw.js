@@ -10,7 +10,7 @@ const VERSION = '20261214a';
 /* Keep the engine cache name stable across UI releases: worker.js stores the
    weights under this name, and a new shell must not throw 41 MB away. Bumped
    only when the weight entry itself changes. */
-const ENGINE_VERSION = '20261105c';
+const ENGINE_VERSION = '20261214b';
 const SHELL_CACHE = 'mgcalc-shell-' + VERSION;
 const ENGINE_CACHE = 'mgcalc-engine-' + ENGINE_VERSION;
 const KEEP = [SHELL_CACHE, ENGINE_CACHE];
