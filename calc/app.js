@@ -3,7 +3,7 @@
 /* ============================================================ constants */
 const SIZE = 15;
 const LETTERS = 'ABCDEFGHIJKLMNO';
-const ENGINE_VERSION = '20261104e';
+const ENGINE_VERSION = '20261214a';
 const SETTINGS_KEY = 'mgcalc.settings.v1';
 const THEME_KEY = 'mgcalc.theme';
 const RELOAD_KEY = 'mgcalc.isolation.reload';
@@ -1116,147 +1116,156 @@ function checkWin(x, y, c) {
   return c === 2 ? longest >= 5 : longest === 5;
 }
 
-/* --- renju forbidden moves: ported from desktop-connect/ui/calc.js --- */
-const VCX_PAT_DEAD = 0, VCX_PAT_OL = 1, VCX_PAT_B1 = 2, VCX_PAT_F1 = 3, VCX_PAT_B2 = 4,
-  VCX_PAT_F2 = 5, VCX_PAT_F2A = 6, VCX_PAT_F2B = 7, VCX_PAT_B3 = 8, VCX_PAT_B3S = 9,
-  VCX_PAT_F3 = 10, VCX_PAT_F3S = 11, VCX_PAT_B4 = 12, VCX_PAT_B4S = 13, VCX_PAT_F4 = 14,
-  VCX_PAT_F5 = 15;
-const VCX_PAT_MEMO = new Map();
+/* --- renju forbidden moves: port of Wenzhe Lu's ForbiddenPointFinder ----------
+   The previous pattern-classifier port marked extra points as forbidden (fuzzed
+   against the reference: it invented 3-3s the reference calls legal). This is a
+   direct port: five beats everything, then overline / double-four / double-three,
+   each judged exactly like the reference (including its open-three rule that the
+   extra stone must reach a *simple* open four, not a double four/three). */
+const FP_DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
 
-function vcxLineOf(b, x, y, d) {
-  const a = [];
-  let k;
-  if (d === 0) { for (k = 0; k < SIZE; k++) a.push(b[y][k]); return { a, m: x }; }
-  if (d === 1) { for (k = 0; k < SIZE; k++) a.push(b[k][x]); return { a, m: y }; }
-  if (d === 2) {
-    let sx = x, sy = y;
-    while (sx > 0 && sy > 0) { sx--; sy--; }
-    while (sx < SIZE && sy < SIZE) { a.push(b[sy][sx]); sx++; sy++; }
-    return { a, m: x - (sx - a.length) };
-  }
-  let tx = x, ty = y;
-  while (tx > 0 && ty < SIZE - 1) { tx--; ty++; }
-  while (tx < SIZE && ty >= 0) { a.push(b[ty][tx]); tx++; ty--; }
-  return { a, m: x - (tx - a.length) };
+/* contiguous run length of colour c through (x, y) along one direction */
+function fpRun(b, x, y, dx, dy, c) {
+  let n = 1, i = x - dx, j = y - dy;
+  while (i >= 0 && j >= 0 && i < SIZE && j < SIZE && b[j][i] === c) { n++; i -= dx; j -= dy; }
+  i = x + dx; j = y + dy;
+  while (i >= 0 && j >= 0 && i < SIZE && j < SIZE && b[j][i] === c) { n++; i += dx; j += dy; }
+  return n;
 }
-
-function vcxLinePat(line, m) {
-  const win = [];
-  for (let j = -5; j <= 5; j++) {
-    const idx = m + j;
-    win.push(idx >= 0 && idx < line.length ? line[idx] : 2);
+function fpIsFive(b, x, y, c) {
+  if (b[y][x]) return false;
+  b[y][x] = c;
+  let hit = false;
+  for (let d = 0; d < 4 && !hit; d++) {
+    const n = fpRun(b, x, y, FP_DIRS[d][0], FP_DIRS[d][1], c);
+    hit = c === 1 ? n === 5 : n >= 5;
   }
-  return vcxLinePatWin(win);
+  b[y][x] = 0;
+  return hit;
 }
-
-function vcxLinePatWin(win) {
-  const key = win.join('');
-  const hit = VCX_PAT_MEMO.get(key);
-  if (hit !== undefined) return hit;
-  const L = win.length;
-  let realLen = 1, fullLen = 1, inc = 1, start = 5, end = 5, i, j;
-  for (i = 4; i >= 0; i--) {
-    if (win[i] === 1) { if (inc) realLen++; }
-    else if (win[i] === 2) break;
-    else inc = 0;
-    fullLen++; start = i;
+/* the reference always asks this for Black (IsFour/IsOpenFour/IsOpenThree pass C_BLACK) */
+function fpIsFiveDir(b, x, y, d) {
+  if (b[y][x]) return false;
+  b[y][x] = 1;
+  const n = fpRun(b, x, y, FP_DIRS[d][0], FP_DIRS[d][1], 1);
+  b[y][x] = 0;
+  return n === 5;
+}
+function fpIsOverline(b, x, y) {
+  if (b[y][x]) return false;
+  b[y][x] = 1;
+  let over = false;
+  for (let d = 0; d < 4; d++) {
+    const n = fpRun(b, x, y, FP_DIRS[d][0], FP_DIRS[d][1], 1);
+    if (n === 5) { b[y][x] = 0; return false; }
+    if (n >= 6) over = true;
   }
-  inc = 1;
-  for (i = 6; i < L; i++) {
-    if (win[i] === 1) { if (inc) realLen++; }
-    else if (win[i] === 2) break;
-    else inc = 0;
-    fullLen++; end = i;
-  }
-  let p;
-  if (realLen >= 6) p = VCX_PAT_OL;
-  else if (realLen >= 5) p = VCX_PAT_F5;
-  else if (fullLen < 5) p = VCX_PAT_DEAD;
-  else {
-    const cnt = new Array(16).fill(0);
-    let f5a = -1, f5b = -1;
-    for (i = start; i <= end; i++) {
-      if (win[i] !== 0) continue;
-      win[i] = 1;
-      const w2 = [];
-      for (j = -5; j <= 5; j++) {
-        const t = i + j;
-        w2.push(t >= 0 && t < L ? win[t] : 2);
-      }
-      const sp = vcxLinePatWin(w2);
-      win[i] = 0;
-      if (sp === VCX_PAT_F5) { if (f5a < 0) f5a = i; else if (f5b < 0) f5b = i; }
-      cnt[sp]++;
+  b[y][x] = 0;
+  return over;
+}
+/* a four: one more stone at the nearest empty point of this direction makes five */
+function fpIsFour(b, x, y, d) {
+  if (b[y][x]) return false;
+  if (fpIsFive(b, x, y, 1)) return false;
+  if (fpIsOverline(b, x, y)) return false;
+  const dx = FP_DIRS[d][0], dy = FP_DIRS[d][1];
+  b[y][x] = 1;
+  let hit = false;
+  for (let s = -1; s <= 1 && !hit; s += 2) {
+    let i = x + dx * s, j = y + dy * s;
+    while (i >= 0 && j >= 0 && i < SIZE && j < SIZE) {
+      if (b[j][i] === 1) { i += dx * s; j += dy * s; continue; }
+      if (b[j][i] === 0 && fpIsFiveDir(b, i, j, d)) hit = true;
+      break;
     }
-    if (cnt[VCX_PAT_F5] >= 2) {
-      p = VCX_PAT_F4;
-      if (f5b >= 0 && f5b - f5a < 5) p = VCX_PAT_OL;
-    } else if (cnt[VCX_PAT_F5] === 1) {
-      win[f5a] = 2;
-      p = vcxLinePatWin(win) >= VCX_PAT_B3 ? VCX_PAT_B4S : VCX_PAT_B4;
-      win[f5a] = 0;
-    } else if (cnt[VCX_PAT_F4] >= 2) p = VCX_PAT_F3S;
-    else if (cnt[VCX_PAT_F4]) p = VCX_PAT_F3;
-    else if (cnt[VCX_PAT_B4S]) p = VCX_PAT_B3S;
-    else if (cnt[VCX_PAT_B4]) p = VCX_PAT_B3;
-    else if (cnt[VCX_PAT_F3S] + cnt[VCX_PAT_F3] >= 4) p = VCX_PAT_F2B;
-    else if (cnt[VCX_PAT_F3S] + cnt[VCX_PAT_F3] >= 3) p = VCX_PAT_F2A;
-    else if (cnt[VCX_PAT_F3S] + cnt[VCX_PAT_F3]) p = VCX_PAT_F2;
-    else if (cnt[VCX_PAT_B3S] + cnt[VCX_PAT_B3]) p = VCX_PAT_B2;
-    else if (cnt[VCX_PAT_F2B] + cnt[VCX_PAT_F2A] + cnt[VCX_PAT_F2]) p = VCX_PAT_F1;
-    else if (cnt[VCX_PAT_B2]) p = VCX_PAT_B1;
-    else p = VCX_PAT_DEAD;
   }
-  VCX_PAT_MEMO.set(key, p);
-  return p;
+  b[y][x] = 0;
+  return hit;
 }
-
+/* 2 = double-counted four, 1 = plain open four, 0 = none (reference return values) */
+function fpIsOpenFour(b, x, y, d) {
+  if (b[y][x]) return 0;
+  if (fpIsFive(b, x, y, 1)) return 0;
+  if (fpIsOverline(b, x, y)) return 0;
+  const dx = FP_DIRS[d][0], dy = FP_DIRS[d][1];
+  b[y][x] = 1;
+  let nLine = 1, res = 0;
+  let i = x - dx, j = y - dy;               // leading side must rest on a five point
+  for (;;) {
+    // the reference treats the board edge as a wall: a leading edge means "not open"
+    if (i < 0 || j < 0 || i >= SIZE || j >= SIZE) { b[y][x] = 0; return 0; }
+    if (b[j][i] === 1) { nLine++; i -= dx; j -= dy; continue; }
+    if (b[j][i] === 0) {
+      if (!fpIsFiveDir(b, i, j, d)) { b[y][x] = 0; return 0; }
+      break;
+    }
+    b[y][x] = 0; return 0;                  // blocked on the leading side: not open
+  }
+  i = x + dx; j = y + dy;                   // trailing side decides 1 vs 2
+  for (;;) {
+    if (i < 0 || j < 0 || i >= SIZE || j >= SIZE) break;
+    if (b[j][i] === 1) { nLine++; i += dx; j += dy; continue; }
+    if (b[j][i] === 0 && fpIsFiveDir(b, i, j, d)) res = nLine === 4 ? 1 : 2;
+    break;
+  }
+  b[y][x] = 0;
+  return res;
+}
+function fpIsDoubleFour(b, x, y) {
+  if (b[y][x]) return false;
+  if (fpIsFive(b, x, y, 1)) return false;
+  let n = 0;
+  for (let d = 0; d < 4; d++) {
+    if (fpIsOpenFour(b, x, y, d) === 2) n += 2;
+    else if (fpIsFour(b, x, y, d)) n++;
+  }
+  return n >= 2;
+}
+/* an open three: the next stone on this line makes a *simple* open four (the
+   reference rejects a four that is itself a double four / double three) */
+function fpIsOpenThree(b, x, y, d) {
+  if (fpIsFive(b, x, y, 1)) return false;
+  if (fpIsOverline(b, x, y)) return false;
+  const dx = FP_DIRS[d][0], dy = FP_DIRS[d][1];
+  b[y][x] = 1;
+  let hit = false;
+  for (let s = -1; s <= 1 && !hit; s += 2) {
+    let i = x + dx * s, j = y + dy * s;
+    while (i >= 0 && j >= 0 && i < SIZE && j < SIZE) {
+      if (b[j][i] === 1) { i += dx * s; j += dy * s; continue; }
+      if (b[j][i] === 0 && fpIsOpenFour(b, i, j, d) === 1 &&
+          !fpIsDoubleFour(b, i, j) && !fpIsDoubleThree(b, i, j)) hit = true;
+      break;
+    }
+  }
+  b[y][x] = 0;
+  return hit;
+}
+function fpIsDoubleThree(b, x, y) {
+  if (b[y][x]) return false;
+  if (fpIsFive(b, x, y, 1)) return false;
+  let n = 0;
+  for (let d = 0; d < 4; d++) if (fpIsOpenThree(b, x, y, d)) n++;
+  return n >= 2;
+}
+/* the reference skips points with fewer than two Black stones in the 5x5 window */
+function fpNearbyBlack(b, x, y) {
+  const center = x >= 1 && x <= SIZE - 2 && y >= 1 && y <= SIZE - 2;
+  let n = 0;
+  for (let j = Math.max(0, y - 2); j <= Math.min(SIZE - 1, y + 2); j++) {
+    for (let i = Math.max(0, x - 2); i <= Math.min(SIZE - 1, x + 2); i++) {
+      const xd = Math.abs(i - x), yd = Math.abs(j - y);
+      if (!xd && !yd) continue;
+      if (!center && xd + yd === 3) continue;
+      if (b[j][i] === 1) n++;
+    }
+  }
+  return n;
+}
 function vcxForbidden(b, x, y) {
-  const DIR = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  b[y][x] = 1;
-  const pats = [];
-  for (let d = 0; d < 4; d++) {
-    const ln = vcxLineOf(b, x, y, d);
-    pats.push(vcxLinePat(ln.a, ln.m));
-  }
-  b[y][x] = 0;
-  let nF5 = 0, nOL = 0, fours = 0;
-  const threes = [];
-  for (let d = 0; d < 4; d++) {
-    const p = pats[d];
-    if (p === VCX_PAT_F5) nF5++;
-    else if (p === VCX_PAT_OL) nOL++;
-    else if (p >= VCX_PAT_B4) fours++;
-    else if (p === VCX_PAT_F3 || p === VCX_PAT_F3S) threes.push(d);
-  }
-  if (nF5) return false;
-  if (nOL) return true;
-  if (fours >= 2) return true;
-  if (threes.length < 2) return false;
-
-  let win3 = 0;
-  b[y][x] = 1;
-  for (let t = 0; t < threes.length && win3 < 2; t++) {
-    const dd = threes[t], dx = DIR[dd][0], dy = DIR[dd][1];
-    for (let sg = -1; sg <= 1; sg += 2) {
-      let hit = false;
-      for (let k = 1; k <= 4; k++) {
-        const px = x + dx * k * sg, py = y + dy * k * sg;
-        if (px < 0 || py < 0 || px >= SIZE || py >= SIZE) break;
-        if (b[py][px] === 2) break;
-        if (b[py][px] === 0) {
-          b[py][px] = 1;
-          const ln = vcxLineOf(b, px, py, dd);
-          const p2 = vcxLinePat(ln.a, ln.m);
-          b[py][px] = 0;
-          if (p2 === VCX_PAT_F4) { hit = true; break; }
-        }
-      }
-      if (hit) { win3++; break; }
-    }
-  }
-  b[y][x] = 0;
-  return win3 >= 2;
+  if (b[y][x]) return false;
+  if (fpNearbyBlack(b, x, y) < 2) return false;
+  return fpIsDoubleThree(b, x, y) || fpIsDoubleFour(b, x, y) || fpIsOverline(b, x, y);
 }
 
 function computeForbidden() {

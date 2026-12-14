@@ -4,11 +4,11 @@ Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. I
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
 
-The current desktop release is **4.57**: dragging the window no longer stutters (layout runs once per
-frame, measuring before writing, with cached theme colours), the decorative motion is gone (static
-thinking markers, the curve draws straight to its final values), and the minimum width is now the
-measured key row plus 2 px with an overflow backstop - the last key is never clipped. The CSS-to-device
-conversion is back on the window DPI, with the page's devicePixelRatio only taking over when larger.
+The current desktop release is **4.58**: hovering a coordinate in the analysed route previews the whole
+predicted line on the board (translucent numbered stones, gone as soon as the pointer leaves); the web
+Rapfi engine is rebuilt from the latest source (stronger search); the web renju forbidden-move check is
+now a direct port of Wenzhe Lu's ForbiddenPointFinder reference (fixing the false double-threes); the web
+calculator reports v20261214a, and both desktop executables plus ui.pak are 4.58.
 
 ```
 index.html            main page (single file, ZH/EN toggle, light/dark theme)

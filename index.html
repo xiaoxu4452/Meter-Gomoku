@@ -432,7 +432,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <a class="nav" href="#s12"><span class="n">11</span><span class="zh">常见问题</span><span class="en">FAQ</span></a>
     <a class="nav" href="#s13"><span class="n">12</span><span class="zh">Meter Web</span><span class="en">Meter Web</span></a>
     <a class="nav" href="#s14"><span class="n">13</span><span class="zh">4.56 更新</span><span class="en">4.56</span></a>
-    <a class="nav" href="#s15"><span class="n">14</span><span class="zh">4.57 更新</span><span class="en">What's new</span></a>
+    <a class="nav" href="#s15"><span class="n">14</span><span class="zh">4.57 更新</span><span class="en">4.57</span></a>
+    <a class="nav" href="#s16"><span class="n">15</span><span class="zh">4.58 更新</span><span class="en">What's new</span></a>
   </nav>
 </aside>
 
@@ -979,6 +980,44 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 
   <div class="note zh"><b>升级提示</b>：正在运行的旧实例不会自动换用新资源，请完全退出（托盘图标也退出）再启动；安装包与便携包内都已包含 4.57 的两个 exe 与新版 ui.pak。</div>
   <div class="note en"><b>Upgrading</b>: a running instance keeps the old resources, so quit it completely (tray icon included) before starting the new build; both the installer and the portable archive carry the 4.57 executables and the new ui.pak.</div>
+</section>
+
+<!-- ================================================================ 15 -->
+<section class="sheet" id="s16">
+  <h2><span class="num">15</span><span class="zh">4.58 更新</span><span class="en">What&rsquo;s new in 4.58</span></h2>
+  <p class="zh">4.58 把「分析路线」的悬浮预览真正做出来，网页版换成按最新源码重编的 Rapfi 引擎，网页版连珠禁手改用参考实现直译，桌面端与网页端版本号一并更新。</p>
+  <p class="en">4.58 makes the 分析路线 hover preview actually visible, rebuilds the web Rapfi engine from the latest source, replaces the web renju check with a direct port of the reference implementation, and bumps both the desktop and web version numbers.</p>
+
+  <table class="ftable">
+    <caption class="sr-only">
+      <span class="zh">4.58 主要变化</span><span class="en">Main changes in 4.58</span>
+    </caption>
+    <tbody>
+      <tr><td><div class="ft-cell"><span class="ft-no">01</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">分析路线悬浮即预览整条线路</span><span class="ft-sub">Route hover preview</span></div>
+        <p class="ft-desc zh">「计算评估」里的分析路线，鼠标悬浮到任意一个坐标代码，这一行的整条预估线路就画在棋盘上：半透明编号棋子、黑白交替，悬浮的那一手不透明并带紫色虚线圈；指针离开就立刻消失。此前这个叠加层被「摆棋模式」整块关掉（<code>pvOverlayOn()</code> 直接返回 false），所以悬浮看起来毫无反应。</p>
+        <p class="ft-desc en">Hover any coordinate in the analysed route and that row&rsquo;s whole predicted line is painted on the board: translucent numbered stones alternating colours, the hovered move fully opaque with a dashed purple ring, gone the moment the pointer leaves. The overlay used to be switched off entirely in compose mode (<code>pvOverlayOn()</code> returned false), which is why hovering looked dead.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">02</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">网页版引擎按最新源码重编</span><span class="ft-sub">Rebuilt web engine</span></div>
+        <p class="ft-desc zh">网页版 Rapfi 用当前最新的引擎源码重编为 single / multi 两套 simd128 WebAssembly（含官方 NNUE 权重），搜索更强；引擎版本号一起换新，浏览器里的旧缓存不会再把老 wasm 喂回来。</p>
+        <p class="ft-desc en">The web Rapfi is rebuilt from the current engine source into single and multi simd128 WebAssembly builds (with the official NNUE weights), giving a stronger search. The engine version is bumped so the browser never serves the old wasm from cache.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">网页版禁手按参考实现修正</span><span class="ft-sub">Reference renju check</span></div>
+        <p class="ft-desc zh">网页版的连珠禁手由 Wenzhe Lu《ForbiddenPointFinder》直译替换原来的模式分类器：成五优先，长连、四四、三三逐条按参考实现判定，并保留「补点必须形成简单活四」的活三定义。用参考 C++ 逐点对拍 700+ 个局面（含随机密局与边角局），禁手点集合完全一致——旧实现会多判出一些三三。</p>
+        <p class="ft-desc en">The web renju check is now a direct port of Wenzhe Lu&rsquo;s ForbiddenPointFinder, replacing the old pattern classifier: five first, then overline, double-four and double-three decided exactly like the reference, including its open-three rule that the extra stone must make a <i>simple</i> open four. Cross-checked point by point against the reference C++ over 700+ positions (random dense boards plus edge cases): identical forbidden sets, where the old code invented extra double-threes.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">版本号 4.58 / v20261214a</span><span class="ft-sub">Version bump</span></div>
+        <p class="ft-desc zh">桌面端两个 exe 的文件版本与产品版本、ui.pak 里的界面版本全部为 4.58；网页计算器版本号 v20261214a，Service Worker 的壳缓存同步换新。</p>
+        <p class="ft-desc en">Both desktop executables report 4.58 in their file and product version, the bundled UI reports 4.58, and the web calculator reports v20261214a with a freshly versioned service-worker shell cache.</p>
+      </div></div></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note zh"><b>升级提示</b>：桌面端请完全退出旧实例（托盘图标也退出）再启动；网页版如果仍显示旧引擎，强制刷新一次（Ctrl+F5）即可换到新 wasm。</div>
+  <div class="note en"><b>Upgrading</b>: quit the old desktop instance completely (tray icon included) before starting 4.58. In the browser, a hard reload (Ctrl+F5) picks up the new wasm if the old engine is still shown.</div>
 </section>
 
 <!-- ================================================================ footer -->
