@@ -447,8 +447,8 @@ const ASSET_META = {
   'rapfi-single-simd128.wasm': { size: 1105309, sha256: 'e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386' },
   /* Rapfi 0.44.1, built from desktop-connect/rapfi with emsdk 3.1.74 */
   'rapfi-044.data': { size: 40264694, sha256: 'f40f4c110b5c678683e0eafbd60047ea73922cfc288409d707e558a6dff8a759' },
-  'rapfi-multi-044-simd128.wasm': { size: 1303662, sha256: 'e5d69b709e282926f8aced9d3a73eff0e8782bd4417977f662f8234baacd2f2c' },
-  'rapfi-single-044-simd128.wasm': { size: 1272289, sha256: '00230b2f8057ca3a5f611d155e4a0eec527e3e3cc31aa38fc32c6825cb7c2f09' },
+  'rapfi-multi-044-simd128.wasm': { size: 1228469, sha256: 'b0be2080d83b144686e01d0e6c4065a8debb1d76f3d158348d1435fdcf83740a' },
+  'rapfi-single-044-simd128.wasm': { size: 1198861, sha256: '1aa6a4e095785a289fdb071a8c8a0abc96476856ae69dddba9575f3a49fef689' },
 };
 
 async function sha256hex(buf) {

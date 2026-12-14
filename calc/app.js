@@ -3,12 +3,12 @@
 /* ============================================================ constants */
 const SIZE = 15;
 const LETTERS = 'ABCDEFGHIJKLMNO';
-const ENGINE_VERSION = '20261214b';
+const ENGINE_VERSION = '20261214a';
 const SETTINGS_KEY = 'mgcalc.settings.v1';
 const THEME_KEY = 'mgcalc.theme';
 const RELOAD_KEY = 'mgcalc.isolation.reload';
 /* keeps the 41 MB package across UI releases — must match sw.js */
-const ENGINE_CACHE = 'mgcalc-engine-20261214b';
+const ENGINE_CACHE = 'mgcalc-engine-20261105c';
 /* Versioned weight/wasm URLs: a new release asks for new cache keys, so the
    Cache API can answer first (stale copies are never served) and the browser
    may also keep them as immutable long-lived entries. The JS entry stays plain:
@@ -17,7 +17,7 @@ const ENGINE_CACHE = 'mgcalc-engine-20261214b';
    Rapfi 0.44.1 source as the desktop app, '043' is the previous web build and
    stays on the server as a runtime fallback. Each package carries its own
    versioned URL so the Cache API never serves a stale binary. */
-const ENGINE_VER_044 = 'v=044b';
+const ENGINE_VER_044 = 'v=044a';
 const ENGINE_VER_043 = 'v=' + ENGINE_VERSION;
 const ENGINE_FILES = {
   '044': {
