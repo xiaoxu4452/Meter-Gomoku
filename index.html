@@ -433,6 +433,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <a class="nav" href="#s13"><span class="n">12</span><span class="zh">Meter Web</span><span class="en">Meter Web</span></a>
     <a class="nav" href="#s14"><span class="n">13</span><span class="zh">4.56 更新</span><span class="en">4.56</span></a>
     <a class="nav" href="#s15"><span class="n">14</span><span class="zh">4.57 更新</span><span class="en">4.57</span></a>
+    <a class="nav" href="#s17"><span class="n">16</span><span class="zh">4.60 更新</span><span class="en">What's new</span></a>
     <a class="nav" href="#s16"><span class="n">15</span><span class="zh">4.58 更新</span><span class="en">What's new</span></a>
   </nav>
 </aside>
@@ -1018,6 +1019,44 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
 
   <div class="note zh"><b>升级提示</b>：桌面端请完全退出旧实例（托盘图标也退出）再启动；网页版如果仍显示旧引擎，强制刷新一次（Ctrl+F5）即可换到新 wasm。</div>
   <div class="note en"><b>Upgrading</b>: quit the old desktop instance completely (tray icon included) before starting 4.58. In the browser, a hard reload (Ctrl+F5) picks up the new wasm if the old engine is still shown.</div>
+</section>
+
+<!-- ================================================================ 16 -->
+<section class="sheet" id="s17">
+  <h2><span class="num">16</span><span class="zh">4.60 更新</span><span class="en">What&rsquo;s new in 4.60</span></h2>
+  <p class="zh">4.60 的主角是平衡点：配对二次确认，而且按规则区分（freestyle / standard / renju）。另外 81 点分析改为动态精度、数值下拉宽度、AI 执黑执白，五套引擎变体全部重编，VCF/VCT 找杀快 2.5–3.9 倍。</p>
+  <p class="en">4.60 is about the balance point: pairs are re-confirmed, and the confirmation follows the rule (freestyle / standard / renju). Plus dynamic precision for the 81 analysis points, content-sized numeric dropdowns, AI Black/White, all five engine variants rebuilt, and VCF/VCT threat search 2.5–3.9× faster.</p>
+
+  <table class="ftable">
+    <caption class="sr-only">
+      <span class="zh">4.60 主要变化</span><span class="en">Main changes in 4.60</span>
+    </caption>
+    <tbody>
+      <tr><td><div class="ft-cell"><span class="ft-no">01</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">平衡点二次确认，且适配三种规则</span><span class="ft-sub">Rule-aware pair confirmation</span></div>
+        <p class="ft-desc zh">平衡搜索在 15–18 层就停手，候选配对的分数常有一百多厘点误差。4.60 在平衡结束后，把排名最前的 8 个成对着法放到<b>落下两子之后的局面</b>上再搜一次（全窗口、深度上限 22），只有明显更平衡（间距 25 厘点）才替换原来的一对。这一遍<b>用当前规则</b>：renju 下黑方候选不会落在禁手点（长连、四四、三三），胜负按该规则的真实结论计算，不会拿 freestyle 的结果冒充；复核子搜索与主搜索共用同一规则与禁手判定。复验预算为平衡预算的 <b>80%</b>（3000 ms 平衡 → 最多再花 2400 ms）。</p>
+        <p class="ft-desc en">The balance root stops at depth 15–18 where pair scores are still off by 100+ cp. 4.60 re-searches the top 8 candidate pairs on the position after both stones are played (full window, depth capped at 22) and only promotes a candidate that is clearly more even (25 cp margin). That pass uses the <b>current rule</b>: under renju a black candidate is never a forbidden point (overline, 4-4, 3-3) and the score is that rule&rsquo;s real result, never a freestyle stand-in; the sub-search shares the session rule and the forbidden check with the main search. Budget is <b>80%</b> of the balance budget (3000 ms balance → at most 2400 ms extra).</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">02</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">81 点分析：动态精度</span><span class="ft-sub">81-point analysis</span></div>
+        <p class="ft-desc zh">点数越多、每点分到的时间与深度越短，按点数自动分配，圆圈尺寸保持恒定、按排名着色，点数与落点同步。数值下拉宽度按内容收窄，长数字（时间、节点数）不再被截断。</p>
+        <p class="ft-desc en">More points mean a shorter per-point budget and depth, allocated automatically; ring size stays constant with rank-based colours and the point count tracks the board. Numeric dropdowns now size to their content, so long values (time, node counts) are no longer clipped.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">03</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">AI 执黑 / 执白</span><span class="ft-sub">AI Black / White</span></div>
+        <p class="ft-desc zh">可以直接指定引擎执黑或执白，训练与对局两条路径一致；线程数默认改为逻辑处理器的一半，并加固了 CPUID 探测。</p>
+        <p class="ft-desc en">The engine can be pinned to either colour, consistently across training and play. Threads now default to half of the logical processors, and the CPUID probe is hardened.</p>
+      </div></div></td></tr>
+      <tr><td><div class="ft-cell"><span class="ft-no">04</span><div class="ft-body">
+        <div class="ft-head"><span class="ft-title zh">五套引擎变体重编，VCF/VCT 更快</span><span class="ft-sub">Engines rebuilt</span></div>
+        <p class="ft-desc zh">sse / avx2 / avxvnni / avx512 / avx512vnni 全部从 4.60 源码重编，其中 sse 变体改为真正的 x86-64 基线（只用 SSE2），老 CPU 也能跑；引擎清单里的 SHA256 同步更新。VCF / VCT 找杀比 4.59 快 2.5–3.9 倍。版本号统一 4.60（两个 exe、安装包、界面、引擎清单一致）。</p>
+        <p class="ft-desc en">sse / avx2 / avxvnni / avx512 / avx512vnni are all rebuilt from the 4.60 source; the sse variant is now a true x86-64 baseline build (SSE2 only) so older CPUs work, and the engine manifest SHA256 list is updated. VCF/VCT threat search is 2.5–3.9× faster than 4.59. The version is unified at 4.60 across both executables, the installer, the UI and the engine manifest.</p>
+      </div></div></td></tr>
+    </tbody>
+  </table>
+
+  <div class="note zh"><b>升级提示</b>：桌面端请完全退出旧实例（托盘图标也退出）再安装或替换；平衡点结果与 4.59 会有差异，这是复验按规则重算后的正常变化。</div>
+  <div class="note en"><b>Upgrading</b>: quit the old desktop instance completely (tray icon included) before installing or replacing. Balance-point results differ from 4.59 — that is the expected effect of the rule-aware re-confirmation.</div>
 </section>
 
 <!-- ================================================================ footer -->
