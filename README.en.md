@@ -1,5 +1,7 @@
 # Meter Gomoku — Website
 
+[Lanzou mirror](https://wwbbj.lanzn.com/b016lcnn2f) (password 15)
+
 Desktop activation · QQ 2166131315 · Groups 1078273227 and 669067795. Send your device ID privately to the author for an offline activation code.
 
 Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. It covers the main
