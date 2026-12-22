@@ -1,5 +1,7 @@
 # Meter Gomoku — Website
 
+Desktop activation · QQ 2166131315 · Groups 1078273227 and 669067795. Send your device ID privately to the author for an offline activation code.
+
 Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. It covers the main
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
@@ -9,7 +11,7 @@ predicted line on the board (translucent numbered stones, gone as soon as the po
 renju forbidden-move check is now a direct port of Wenzhe Lu's ForbiddenPointFinder reference (fixing the
 false double-threes); the web calculator reports v20261214a.
 
-> The desktop application and its releases live in the **main repository**
+> The Rapfi sources and desktop releases live in the **main repository**
 > <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>; this repository only hosts the
 > website / documentation and the web calculator. Repository map, links and version pairing:
 > [main-repo/README.md](main-repo/README.md).
@@ -106,5 +108,6 @@ calc/serve.py     local preview with COOP/COEP headers
 calc/manifest.json, theme.js, icon-*.png
                   installable as a standalone app (PWA shell, theme colour, icons)
 ```
+
 
 

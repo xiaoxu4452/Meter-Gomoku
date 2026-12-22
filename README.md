@@ -1,12 +1,14 @@
 # Meter Gomoku — 官网 / 文档站
 
+桌面版授权码请联系 QQ 2166131315，交流群 1078273227、669067795。首次启动后请私聊发送机器码，激活后可离线使用。
+
 Meter Gomoku（五子棋 AI 训练器）的静态官网与使用说明，包含主界面、计算分析、引擎设置等界面，
 以及从开局到暂停键的完整操作指南。英文说明见 [README.en.md](README.en.md)。
 
 当前桌面版 **4.58**：分析路线里的坐标悬浮即在棋盘上预览整条预估线路（半透明编号棋子，移开即消失）；
 网页版禁手改为 Wenzhe Lu《ForbiddenPointFinder》参考实现的直译（修掉三三误判），网页计算器版本号 v20261214a。
 
-> 桌面端的源码与发行版在**主仓库** <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>；
+> Rapfi 引擎源码与桌面发行版在**主仓库** <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>；
 > 本仓库只放官网 / 文档站与网页版计算器。仓库分工、链接与版本对应见 [main-repo/README.md](main-repo/README.md)。
 
 ```
@@ -96,5 +98,6 @@ calc/serve.py     本地预览（带 COOP/COEP 头）
 calc/manifest.json、theme.js、icon-*.png
                   可安装为独立应用（PWA 外壳、主题色与图标）
 ```
+
 
 
