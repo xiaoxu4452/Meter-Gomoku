@@ -6,10 +6,7 @@ Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. I
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
 
-The current desktop release is **4.58**: hovering a coordinate in the analysed route previews the whole
-predicted line on the board (translucent numbered stones, gone as soon as the pointer leaves); the web
-renju forbidden-move check is now a direct port of Wenzhe Lu's ForbiddenPointFinder reference (fixing the
-false double-threes); the web calculator reports v20261214a.
+Desktop **4.64** includes offline device activation, balance stability indicators and additional hash table sizes.
 
 > The Rapfi sources and desktop releases live in the **main repository**
 > <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>; this repository only hosts the
