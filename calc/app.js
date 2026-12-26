@@ -8,18 +8,23 @@ const SETTINGS_KEY = 'mgcalc.settings.v1';
 const THEME_KEY = 'mgcalc.theme';
 const RELOAD_KEY = 'mgcalc.isolation.reload';
 /* keeps the 41 MB package across UI releases — must match sw.js */
-const ENGINE_CACHE = 'mgcalc-engine-20261105c';
+const ENGINE_CACHE = 'mgcalc-engine-20261226a';
 /* Versioned weight/wasm URLs: a new release asks for new cache keys, so the
    Cache API can answer first (stale copies are never served) and the browser
    may also keep them as immutable long-lived entries. The JS entry stays plain:
    Emscripten derives its pthread worker URL from it. */
-/* Two engine packages live side by side: '044' is built here from the same
-   Rapfi 0.44.1 source as the desktop app, '043' is the previous web build and
-   stays on the server as a runtime fallback. Each package carries its own
-   versioned URL so the Cache API never serves a stale binary. */
+/* Engine packages live side by side: '045' is built from Rapfi 0.45.2 plus the
+   Meter search patches, '044' is the previous Rapfi 0.44.1 web build and '043'
+   the older one; both stay on the server as runtime fallbacks. Each package
+   carries its own versioned URL so the Cache API never serves a stale binary. */
+const ENGINE_VER_045 = 'v=045a';
 const ENGINE_VER_044 = 'v=044a';
 const ENGINE_VER_043 = 'v=' + ENGINE_VERSION;
 const ENGINE_FILES = {
+  '045': {
+    multi: { js: 'engine/rapfi-multi-045-simd128.js', wasm: 'engine/rapfi-multi-045-simd128.wasm?' + ENGINE_VER_045, data: 'engine/rapfi-045.data?' + ENGINE_VER_045 },
+    single: { js: 'engine/rapfi-single-045-simd128.js', wasm: 'engine/rapfi-single-045-simd128.wasm?' + ENGINE_VER_045, data: 'engine/rapfi-045.data?' + ENGINE_VER_045 },
+  },
   '044': {
     multi: { js: 'engine/rapfi-multi-044-simd128.js', wasm: 'engine/rapfi-multi-044-simd128.wasm?' + ENGINE_VER_044, data: 'engine/rapfi-044.data?' + ENGINE_VER_044 },
     single: { js: 'engine/rapfi-single-044-simd128.js', wasm: 'engine/rapfi-single-044-simd128.wasm?' + ENGINE_VER_044, data: 'engine/rapfi-044.data?' + ENGINE_VER_044 },
@@ -362,7 +367,7 @@ const S = {
   current: null,
   engineReady: false,
   engineBuild: '',
-  enginePkg: '044',          // active engine package; drops to '043' if the new one fails
+  enginePkg: '045',          // active engine package; drops to '044' then '043' if loading fails
   engineThreads: 0,
   engineHash: 0,
   hashClearedAt: 0,
@@ -1527,11 +1532,11 @@ function onEngineMessage(ev) {
   if (d.t === 'initfail') {
     S.recovering = false;
     S.engineReady = false;
-    /* the freshly built 0.44 package is preferred, but never at the cost of a
-       broken page: fall back to the previous 0.43 package once, then to its
-       single-thread build */
-    if (S.enginePkg === '044') {
-      S.enginePkg = '043';
+    /* the freshly built 0.45 package is preferred, but never at the cost of a
+       broken page: fall back through the 0.44 and 0.43 packages once each, then
+       to the single-thread build */
+    if (S.enginePkg === '045' || S.enginePkg === '044') {
+      S.enginePkg = S.enginePkg === '045' ? '044' : '043';
       toast(T('tEngineOld'));
       try { if (S.worker) S.worker.terminate(); } catch (e) {}
       S.worker = null;
