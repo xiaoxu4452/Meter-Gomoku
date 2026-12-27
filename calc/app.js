@@ -3,12 +3,12 @@
 /* ============================================================ constants */
 const SIZE = 15;
 const LETTERS = 'ABCDEFGHIJKLMNO';
-const ENGINE_VERSION = '20261214a';
+const ENGINE_VERSION = '20261227a';
 const SETTINGS_KEY = 'mgcalc.settings.v1';
 const THEME_KEY = 'mgcalc.theme';
 const RELOAD_KEY = 'mgcalc.isolation.reload';
 /* keeps the 41 MB package across UI releases — must match sw.js */
-const ENGINE_CACHE = 'mgcalc-engine-20261226a';
+const ENGINE_CACHE = 'mgcalc-engine-20261227a';
 /* Versioned weight/wasm URLs: a new release asks for new cache keys, so the
    Cache API can answer first (stale copies are never served) and the browser
    may also keep them as immutable long-lived entries. The JS entry stays plain:
@@ -17,10 +17,15 @@ const ENGINE_CACHE = 'mgcalc-engine-20261226a';
    Meter search patches, '044' is the previous Rapfi 0.44.1 web build and '043'
    the older one; both stay on the server as runtime fallbacks. Each package
    carries its own versioned URL so the Cache API never serves a stale binary. */
+const ENGINE_VER_046 = 'v=046a';
 const ENGINE_VER_045 = 'v=045a';
 const ENGINE_VER_044 = 'v=044a';
 const ENGINE_VER_043 = 'v=' + ENGINE_VERSION;
 const ENGINE_FILES = {
+  '046': {
+    multi: { js: 'engine/rapfi-multi-046-simd128.js', wasm: 'engine/rapfi-multi-046-simd128.wasm?' + ENGINE_VER_046, data: 'engine/rapfi-046.data?' + ENGINE_VER_046 },
+    single: { js: 'engine/rapfi-single-046-simd128.js', wasm: 'engine/rapfi-single-046-simd128.wasm?' + ENGINE_VER_046, data: 'engine/rapfi-046.data?' + ENGINE_VER_046 },
+  },
   '045': {
     multi: { js: 'engine/rapfi-multi-045-simd128.js', wasm: 'engine/rapfi-multi-045-simd128.wasm?' + ENGINE_VER_045, data: 'engine/rapfi-045.data?' + ENGINE_VER_045 },
     single: { js: 'engine/rapfi-single-045-simd128.js', wasm: 'engine/rapfi-single-045-simd128.wasm?' + ENGINE_VER_045, data: 'engine/rapfi-045.data?' + ENGINE_VER_045 },
@@ -85,7 +90,7 @@ const I18N = {
     stScanning: '扫描中', stScanDone: '扫描完成',
     scanPts: '扫描 {n} 点',
     tipScan: '扫描分析：候选点持续加深；再点一次停止并落最佳点',
-    maxDepth: '最大深度', maxDepthHint: '搜索深度上限；默认 64，通常先撞思考时间而不是深度',
+    maxDepth: '最大深度', maxDepthHint: '搜索深度上限；默认 255（等效不限），通常先撞思考时间而不是深度',
     maxNodes: '节点上限', maxNodesHint: '0 = 不限；设上限可省电、降发热',
     nodesUnlimited: '不限',
     ponder: '后台思考 / Pondering', ponderHint: 'AI 落子后继续预读对手回应，命中即秒回；待机时会占用 CPU',
@@ -184,7 +189,7 @@ const I18N = {
     stScanning: 'Scanning', stScanDone: 'Scan complete',
     scanPts: 'Scan {n} pts',
     tipScan: 'Scan analysis — candidates keep deepening; click again to stop and play the best point',
-    maxDepth: 'Max depth', maxDepthHint: 'Depth ceiling — 64 is the reference default; time is usually the real limit',
+    maxDepth: 'Max depth', maxDepthHint: 'Depth ceiling — default 255 (effectively unlimited); time is usually the real limit',
     maxNodes: 'Node limit', maxNodesHint: '0 = unlimited; a cap saves battery and heat',
     nodesUnlimited: 'Unlimited',
     ponder: 'Pondering', ponderHint: 'Keep pre-computing the opponent reply after the AI moves; instant on a hit, CPU cost while idle',
@@ -335,7 +340,7 @@ const BAL = {
 /* ============================================================ state */
 const hc = Math.max(1, Math.min(16, navigator.hardwareConcurrency || 2));
 const isolated = () => (typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false) && typeof SharedArrayBuffer !== 'undefined';
-const maxThreads = () => (isolated() ? Math.max(1, Math.min(8, hc)) : 1);
+const maxThreads = () => (isolated() ? Math.max(1, Math.min(16, hc)) : 1);
 
 const S = {
   moves: [],
@@ -367,7 +372,7 @@ const S = {
   current: null,
   engineReady: false,
   engineBuild: '',
-  enginePkg: '045',          // active engine package; drops to '044' then '043' if loading fails
+  enginePkg: '046',          // active engine package; drops to '045'/'044'/'043' if loading fails
   engineThreads: 0,
   engineHash: 0,
   hashClearedAt: 0,
@@ -528,7 +533,7 @@ function defaults() {
     hashMB: 256, points: 1, threads: defaultThreads(), caution: 3, rule: 0, theme: null,
     think: 3000, showNum: true, stone: 'real', balPoints: 1, board: 'classic', scanFmt: 'score',
     /* strength knobs aligned with gomoku-calculator: no hidden caps */
-    maxDepth: 64, maxNodes: 0, strength: 100, pondering: false,
+    maxDepth: 255, maxNodes: 0, strength: 100, pondering: false,
   };
 }
 function defaultThreads() {
@@ -1535,8 +1540,8 @@ function onEngineMessage(ev) {
     /* the freshly built 0.45 package is preferred, but never at the cost of a
        broken page: fall back through the 0.44 and 0.43 packages once each, then
        to the single-thread build */
-    if (S.enginePkg === '045' || S.enginePkg === '044') {
-      S.enginePkg = S.enginePkg === '045' ? '044' : '043';
+    if (S.enginePkg === '046' || S.enginePkg === '045' || S.enginePkg === '044') {
+      S.enginePkg = S.enginePkg === '046' ? '045' : (S.enginePkg === '045' ? '044' : '043');
       toast(T('tEngineOld'));
       try { if (S.worker) S.worker.terminate(); } catch (e) {}
       S.worker = null;

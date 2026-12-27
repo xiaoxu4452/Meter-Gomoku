@@ -449,6 +449,11 @@ const ASSET_META = {
   'rapfi-045.data': { size: 40264098, sha256: 'dfa9f49a9dfdad94aea0f913089a21a85acbf36c63981704c16e6457ae6c72fe' },
   'rapfi-multi-045-simd128.wasm': { size: 2410154, sha256: '780f632de22016894582a097dc56a31d597445fd0eef8d08d9e5945380779927' },
   'rapfi-single-045-simd128.wasm': { size: 2387205, sha256: 'de2095fabb0e130e89788793b282ff3e708737a2100689eaf2c9ae4d0039a4ca' },
+  /* Rapfi 0.45.2 + Meter patches (2026-12-27): unlimited-depth analysis clock
+     (TIMEOUT_MATCH 0 + TIMEOUT_TURN 0), latest search/TT fixes and perf */
+  'rapfi-046.data': { size: 40264098, sha256: 'dfa9f49a9dfdad94aea0f913089a21a85acbf36c63981704c16e6457ae6c72fe' },
+  'rapfi-multi-046-simd128.wasm': { size: 2411246, sha256: '86afcf054d72cc4f8482bb58b2d38599cc789d4f0a0204181a9d4bb635d1368c' },
+  'rapfi-single-046-simd128.wasm': { size: 2388012, sha256: 'c18502702077817ed25e7e565306d91d6f5807592d4d12c32e677250b3e0f5a9' },
   /* Rapfi 0.44.1, previous web package kept as fallback */
   'rapfi-044.data': { size: 40264694, sha256: 'f40f4c110b5c678683e0eafbd60047ea73922cfc288409d707e558a6dff8a759' },
   'rapfi-multi-044-simd128.wasm': { size: 1228469, sha256: 'b0be2080d83b144686e01d0e6c4065a8debb1d76f3d158348d1435fdcf83740a' },
@@ -916,6 +921,23 @@ function applyStrength(cfg) {
   if (pondering !== lastStrength.pondering) { send('INFO PONDERING ' + pondering); lastStrength.pondering = pondering; }
 }
 
+/* Search clock control.
+   Rapfi enters true analysis mode (no clock, no node cap) only when MAX_NODE is 0
+   AND TIMEOUT_MATCH 0 is followed by TIMEOUT_TURN 0 — in that order. Only then does
+   the engine keep deepening indefinitely instead of stopping itself after a found
+   mate / singular root or at the one-hour turn timeout. Finite jobs restore the
+   normal match clock first, so the two modes never leak into each other. */
+function applySearchClock(infinite, ms) {
+  if (infinite) {
+    send('INFO TIMEOUT_MATCH 0');
+    send('INFO TIMEOUT_TURN 0');
+  } else {
+    send('INFO TIMEOUT_MATCH 6000000');
+    send('INFO TIME_LEFT 6000000');
+    send('INFO TIMEOUT_TURN ' + Math.max(300, ms | 0));
+  }
+}
+
 function applyConfig(threads, hashMB, caution, rule, force) {
   if (force || rule !== lastCfg.rule) {
     send('INFO RULE ' + (rule | 0));
@@ -1099,7 +1121,7 @@ function startSearch(job) {
     maxDepth: job.maxDepth, maxNodes: job.maxNodes, strength: job.strength,
     pondering: job.pondering && !active.scan ? 1 : 0,
   });
-  send('INFO TIMEOUT_TURN ' + (job.infinite ? 3600000 : Math.max(300, job.timeMs | 0)));
+  applySearchClock(active.infinite, job.timeMs);
   /* a previous scan may have left YXBLOCK entries behind */
   send('YXBLOCKRESET');
   sendBoard(job.moves);
@@ -1209,7 +1231,7 @@ function balance(job) {
   applyStrength({ maxDepth: job.maxDepth, maxNodes: job.maxNodes, strength: job.strength, pondering: 0 });
   const b = { id: job.id, gen: job.gen, count, moves: job.moves, stopping: false, lastPoints: [], timer: 0, key };
   bal = b;
-  send('INFO TIMEOUT_TURN ' + (job.infinite ? 3600000 : Math.max(500, job.timeMs | 0)));
+  applySearchClock(job.infinite, Math.max(500, job.timeMs | 0));
   /* clear any YXBLOCK left by a previous scan before balancing */
   send('YXBLOCKRESET');
   sendBoard(job.moves);
