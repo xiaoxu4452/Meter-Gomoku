@@ -340,7 +340,10 @@ const BAL = {
 /* ============================================================ state */
 const hc = Math.max(1, Math.min(16, navigator.hardwareConcurrency || 2));
 const isolated = () => (typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false) && typeof SharedArrayBuffer !== 'undefined';
-const maxThreads = () => (isolated() ? Math.max(1, Math.min(16, hc)) : 1);
+/* Lazy SMP depth peaks at one thread per physical core: on this 8C/16T machine
+   8 threads reached depth 22 while 16 SMT threads reached depth 20 at 4.5 s
+   (more nodes, shallower tree), so keep the 8-thread cap. */
+const maxThreads = () => (isolated() ? Math.max(1, Math.min(8, hc)) : 1);
 
 const S = {
   moves: [],
