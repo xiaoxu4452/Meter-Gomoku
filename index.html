@@ -115,7 +115,7 @@ img,svg{max-width:100%}
 a{color:var(--accent); text-decoration:none}
 a:hover{text-decoration:underline}
 button{font:inherit}
-a:focus-visible,button:focus-visible,.btnline:focus-visible,.pwchip:focus-visible{
+a:focus-visible,button:focus-visible,.btnline:focus-visible,.pwchip:focus-visible,.contact-chip:focus-visible{
   outline:2px solid var(--accent); outline-offset:3px; border-radius:4px;
 }
 .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -266,6 +266,27 @@ ul.tight li{margin:3px 0}
 .dlnote b{color:var(--sub); font-weight:600}
 .dlnote a{font-weight:600}
 
+/* ============================================================ community */
+.contact-bar{display:flex; flex-wrap:wrap; align-items:center; gap:9px 10px; margin-top:18px;
+  padding:9px 11px 9px 14px; border:1px solid var(--line); border-radius:14px;
+  background:linear-gradient(135deg,var(--accent-l) 0%,var(--paper) 78%);
+  box-shadow:0 10px 24px -22px rgba(16,40,72,.45)}
+.contact-title{display:inline-flex; align-items:center; gap:7px; margin-right:2px;
+  font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent-d); white-space:nowrap}
+.contact-title svg{width:15px; height:15px; flex:0 0 auto; color:var(--accent)}
+.contact-chip{display:inline-flex; align-items:center; gap:7px; padding:4px 7px 4px 11px;
+  border:1px solid var(--chip-border); border-radius:999px; background:var(--paper);
+  color:var(--sub); font-family:var(--sans); font-size:12.5px; line-height:1.4; cursor:pointer;
+  transition:border-color .16s, transform .16s, box-shadow .16s}
+.contact-chip:hover{border-color:var(--btn-border-hover); transform:translateY(-1px);
+  box-shadow:0 6px 14px -10px rgba(16,40,72,.35)}
+.contact-chip b{font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--ink)}
+.contact-chip .copy-tag{font-size:10.5px; font-weight:600; color:var(--accent); padding:2px 6px;
+  border-radius:999px; background:var(--accent-l); margin-left:1px; transition:.16s}
+.contact-chip.copied{border-color:var(--accent)}
+.contact-chip.copied .copy-tag{background:var(--accent); color:#fff}
+
 /* ============================================================ figure */
 figure.shot{margin:20px 0 8px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--paper)}
 .shot-bar{display:flex; align-items:center; gap:8px; padding:8px 12px; background:linear-gradient(var(--shotbar-1),var(--shotbar-2));
@@ -323,6 +344,9 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   .hero .cta{flex-direction:column; align-items:stretch; gap:9px}
   .hero .cta .btnline{width:100%; min-height:44px}
   .pwchip{align-self:flex-start; min-height:34px; padding:5px 11px; font-size:12.5px}
+  .contact-bar{padding:9px 10px; gap:7px 8px; border-radius:12px}
+  .contact-title{width:100%; font-size:11px}
+  .contact-chip{flex:1 1 170px; justify-content:space-between}
   .meta{gap:6px}
   .chip{font-size:12px; padding:3px 10px}
   .shot-bar span{max-width:calc(100% - 40px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -392,7 +416,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     color-scheme:light;
   }
   body{background:#fff}
-  .side,.actions,.lang,.pwchip,.mbrand{display:none!important}
+  .side,.actions,.lang,.pwchip,.mbrand,.contact-bar{display:none!important}
   .wrap{display:block}
   .main{padding:0}
   .sheet{box-shadow:none; border:0; margin:0; padding:24mm 18mm; page-break-after:always}
@@ -470,6 +494,23 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <span class="chip gray">Rapfi 0.44.01</span>
     <span class="chip gray">NNUE 260809</span>
     <span class="chip gray">Windows 10 / 11 x64</span>
+  </div>
+
+  <div class="contact-bar" role="group" aria-label="交流与联系 / Community and contact">
+    <span class="contact-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h10.5a2 2 0 0 1 2 2v4.6a2 2 0 0 1-2 2H9.2L5.8 16.6v-2.5H4a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2Z"/><path d="M16.5 9.7H20a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1.2v2.2l-3-2.2h-4.3"/></svg>
+      <span class="zh">交流与联系</span><span class="en">Community &amp; contact</span>
+    </span>
+    <button class="contact-chip" type="button" data-copy="873375521" title="点击复制 QQ 交流群号 / Click to copy QQ group number" aria-label="复制 QQ 交流群号 873375521 / Copy QQ group number 873375521">
+      <span class="zh">QQ 交流群</span><span class="en">QQ group</span>
+      <b>873375521</b>
+      <span class="copy-tag"><span class="zh">复制</span><span class="en">Copy</span></span>
+    </button>
+    <button class="contact-chip" type="button" data-copy="2166131315" title="点击复制作者 QQ / Click to copy author QQ" aria-label="复制作者 QQ 2166131315 / Copy author QQ 2166131315">
+      <span class="zh">作者 QQ</span><span class="en">Author QQ</span>
+      <b>2166131315</b>
+      <span class="copy-tag"><span class="zh">复制</span><span class="en">Copy</span></span>
+    </button>
   </div>
 
   <figure class="shot" style="margin-top:26px">
@@ -1168,6 +1209,28 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     if (navigator.clipboard) navigator.clipboard.writeText('15').then(done, done);
     else done();
   };
+
+  /* ---------- copy contact numbers ---------- */
+  [].forEach.call(document.querySelectorAll('.contact-chip[data-copy]'), function (chip) {
+    var timer = 0;
+    chip.onclick = function () {
+      var value = chip.getAttribute('data-copy') || '';
+      var tag = chip.querySelector('.copy-tag');
+      var done = function () {
+        if (!tag || chip.classList.contains('copied')) return;
+        var old = tag.innerHTML;
+        chip.classList.add('copied');
+        tag.innerHTML = '<span class="zh">已复制</span><span class="en">Copied</span>';
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          chip.classList.remove('copied');
+          tag.innerHTML = old;
+        }, 1400);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, done);
+      else done();
+    };
+  });
 
   /* ---------- download link: the newest build, whatever file it is ---------- */
   /* Layers, strongest first:
