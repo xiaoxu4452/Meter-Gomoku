@@ -59,6 +59,8 @@
   --dl-bg:#f7fbff; --dl-border:#bcd4ea;
   --pw-bg:#fff; --pw-border:#cfe1f2;
   --badge-bg:#fff; --badge-border:#cfe1f2;
+  --warn-bg:#fff8ea; --warn-border:#f0d7a6; --warn-ink:#6f4a12; --warn-strong:#4a2f05;
+  --warn-badge-bg:#f7b84b; --warn-badge-ink:#3b2400; --warn-link:#a35b00;
   --nav-hover:#f2f6fb;
   --side-bg:rgba(255,255,255,.72);
   --bar-bg:rgba(255,255,255,.88);
@@ -92,6 +94,8 @@ html[data-theme="dark"]{
   --dl-bg:#122130; --dl-border:#2e4a66;
   --pw-bg:#0e1721; --pw-border:#31516f;
   --badge-bg:#101923; --badge-border:#2f4a66;
+  --warn-bg:#211909; --warn-border:#5c4521; --warn-ink:#f0dcb8; --warn-strong:#ffe9bf;
+  --warn-badge-bg:#f2b24a; --warn-badge-ink:#2e1c02; --warn-link:#f4bd63;
   --nav-hover:#17222e;
   --side-bg:rgba(9,14,20,.78);
   --bar-bg:rgba(9,14,20,.9);
@@ -266,6 +270,21 @@ ul.tight li{margin:3px 0}
 .dlnote b{color:var(--sub); font-weight:600}
 .dlnote a{font-weight:600}
 
+/* ============================================================ free notice */
+.free-note{display:flex; flex-wrap:wrap; align-items:flex-start; gap:7px 11px; margin-top:18px;
+  padding:11px 14px 11px 12px; border:1px solid var(--warn-border); border-radius:14px;
+  background:linear-gradient(135deg,var(--warn-bg) 0%,var(--paper) 86%);
+  color:var(--warn-ink); font-size:13px; line-height:1.66;
+  box-shadow:0 10px 24px -22px rgba(84,52,8,.5)}
+.free-badge{flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; margin-top:1px;
+  padding:2px 9px 2px 7px; border-radius:999px; background:var(--warn-badge-bg); color:var(--warn-badge-ink);
+  font-size:11.5px; font-weight:800; letter-spacing:.04em; line-height:1.6; white-space:nowrap}
+.free-badge svg{width:13px; height:13px; flex:0 0 auto}
+.free-note p{flex:1 1 300px; min-width:0; margin:0}
+.free-note b{color:var(--warn-strong); font-weight:700; white-space:nowrap}
+.free-note a{color:var(--warn-link); font-weight:700; white-space:nowrap}
+.free-note a:hover{text-decoration:underline; text-underline-offset:2px}
+
 /* ============================================================ community */
 .contact-bar{display:flex; flex-wrap:wrap; align-items:center; gap:9px 10px; margin-top:18px;
   padding:9px 11px 9px 14px; border:1px solid var(--line); border-radius:14px;
@@ -344,6 +363,8 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
   .hero .cta{flex-direction:column; align-items:stretch; gap:9px}
   .hero .cta .btnline{width:100%; min-height:44px}
   .pwchip{align-self:flex-start; min-height:34px; padding:5px 11px; font-size:12.5px}
+  .free-note{padding:10px 11px; gap:6px 8px; border-radius:12px; font-size:12.6px}
+  .free-badge{font-size:11px}
   .contact-bar{padding:9px 10px; gap:7px 8px; border-radius:12px}
   .contact-title{width:100%; font-size:11px}
   .contact-chip{flex:1 1 170px; justify-content:space-between}
@@ -416,7 +437,7 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     color-scheme:light;
   }
   body{background:#fff}
-  .side,.actions,.lang,.pwchip,.mbrand,.contact-bar{display:none!important}
+  .side,.actions,.lang,.pwchip,.mbrand,.contact-bar,.free-note{display:none!important}
   .wrap{display:block}
   .main{padding:0}
   .sheet{box-shadow:none; border:0; margin:0; padding:24mm 18mm; page-break-after:always}
@@ -494,6 +515,15 @@ footer.foot{max-width:1000px; margin:0 auto; padding:8px 4px 40px; color:var(--m
     <span class="chip gray">Rapfi 0.44.01</span>
     <span class="chip gray">NNUE 260809</span>
     <span class="chip gray">Windows 10 / 11 x64</span>
+  </div>
+
+  <div class="free-note" role="note" aria-label="免费软件声明 / Free software notice">
+    <span class="free-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span class="zh">免费软件</span><span class="en">Free software</span>
+    </span>
+    <p class="zh"><b>本软件完全免费</b>，从未在任何平台收费出售。如果你是在某些平台上付费购买的，说明你吃亏了 —— 请关注<a href="https://xiaoxu4452.github.io/Meter-Gomoku/" target="_blank" rel="noopener">本站</a>或加入 <b>QQ 交流群 873375521</b>，免费获取官方正版与后续更新。</p>
+    <p class="en"><b>This software is completely free</b> and is never sold on any platform. If you paid for it through a third-party platform, you were overcharged — follow <a href="https://xiaoxu4452.github.io/Meter-Gomoku/" target="_blank" rel="noopener">this website</a> or join <b>QQ group 873375521</b> to get the official build and updates for free.</p>
   </div>
 
   <div class="contact-bar" role="group" aria-label="交流与联系 / Community and contact">
