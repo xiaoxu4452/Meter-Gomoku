@@ -7,7 +7,7 @@
 Meter Gomoku（五子棋 AI 训练器）的静态官网与使用说明，包含主界面、计算分析、引擎设置等界面，
 以及从开局到暂停键的完整操作指南。英文说明见 [README.en.md](README.en.md)。
 
-当前桌面版 **4.65** 采用上游 Momoku 0.0.9 融合引擎，持续分析、多 PV、VCT/VCF 与平衡搜索全面升级。
+当前桌面版 **4.66** 采用上游 Momoku 0.0.9 融合引擎，持续分析、多 PV、VCT/VCF 与平衡搜索全面升级。
 
 > Rapfi 引擎源码与桌面发行版在**主仓库** <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>；
 > 本仓库只放官网 / 文档站与网页版计算器。仓库分工、链接与版本对应见 [main-repo/README.md](main-repo/README.md)。
