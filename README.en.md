@@ -8,7 +8,7 @@ Static site and usage guide for Meter Gomoku, a Gomoku AI trainer for Windows. I
 window, analysis tools and engine settings, plus a full walkthrough from starting a game to the
 three-state pause key. Chinese version: [README.md](README.md).
 
-Desktop **4.65** ships the fused upstream Momoku 0.0.9 engine with upgraded continuous analysis, Multi-PV, VCT/VCF and balance search.
+Desktop **4.66** ships the fused upstream Momoku 0.0.9 engine with upgraded continuous analysis, Multi-PV, VCT/VCF and balance search.
 
 > The Rapfi sources and desktop releases live in the **main repository**
 > <https://github.com/xiaoxu4452/Meter-Gomoku-AI-trainer-Line-Version>; this repository only hosts the
